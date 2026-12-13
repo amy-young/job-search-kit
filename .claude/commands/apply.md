@@ -249,9 +249,11 @@ After all edits are applied, the two files on disk are the final drafts.
 Use `<CV_COMPILE>` and `<COVER_COMPILE>` resolved in Step 2 (the active template's declared compile command, or the stock defaults below if no custom template is active):
 
 ```bash
-cd cv && lualatex -interaction=nonstopmode main_<company>_<role>.tex
-cd ../cover_letters && xelatex -interaction=nonstopmode cover_<company>_<role>.tex
+python3 tools/build_pdf.py cv/main_<company>_<role>.tex
+python3 tools/build_pdf.py cover_letters/cover_<company>_<role>.tex
 ```
+
+`tools/build_pdf.py` runs the stock engine for the folder (lualatex for `cv/`, xelatex for `cover_letters/`) with `-no-shell-escape -interaction=nonstopmode`, from inside the folder. Before compiling it refuses a source, or a `.cls`/`.sty` beside it, that could read a file outside its folder (an absolute or `..` path in `\input`, `\includegraphics`, fontspec `Path =` and the like, `\directlua`, `\openin`, `\write`, or anything that could disguise those). Posting text ends up in these files, and TeX can otherwise read any file the account can. On `refused:`, remove the construct it names and run it again; never fall back to calling the engine directly. Exit 2 (`skipped:`) means the engine is not installed.
 
 - **Stock CV** uses **lualatex** — pdflatex fails on modern MiKTeX with fontawesome5 font-expansion errors. lualatex handles the same sources cleanly.
 - **Stock cover letter** uses **xelatex** — cover.cls requires fontspec.
