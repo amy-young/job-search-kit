@@ -78,6 +78,32 @@ class ExportSnapshot(unittest.TestCase):
         self.assertTrue(any(c["where"] == "ranked" and c["jobId"] for c in snap["closingSoon"]["items"]))
         self.assertTrue(any(f["due"] is False for f in snap["followups"]))
 
+    def test_work_arrangement_and_office_days(self):
+        jobs = {j["company"]: j for j in self.run_export()["jobs"]}
+        self.assertEqual((jobs["Northwind Analytics"]["workArrangement"], jobs["Northwind Analytics"]["officeDays"]),
+                         ("remote", None))
+        self.assertEqual((jobs["Larkspur Health AI"]["workArrangement"], jobs["Larkspur Health AI"]["officeDays"]),
+                         ("hybrid", 2))
+        self.assertEqual((jobs["Bluefin Robotics"]["workArrangement"], jobs["Bluefin Robotics"]["officeDays"]),
+                         ("hybrid", None))
+        # Ranked before rank.md asked for it: "unstated", never a guess.
+        self.assertEqual((jobs["Quillmark"]["workArrangement"], jobs["Quillmark"]["officeDays"]), ("unstated", None))
+
+    def test_bad_stored_arrangement_exports_unstated_and_validates(self):
+        path = self.root / "job_scraper" / "seen_jobs.json"
+        seen = json.loads(path.read_text(encoding="utf-8"))
+        seen["seen"]["northwind-enable"].update(work_arrangement="flexible", office_days=3)
+        seen["seen"]["larkspur-deploy"].update(office_days=9)
+        seen["seen"]["quillmark-pmm"].update(work_arrangement="remote", office_days=2)
+        path.write_text(json.dumps(seen), encoding="utf-8")
+        snap = self.run_export()
+        self.assertEqual(export_snapshot.validate(snap, SCHEMA), [])
+        jobs = {j["company"]: j for j in snap["jobs"]}
+        self.assertEqual((jobs["Northwind Analytics"]["workArrangement"], jobs["Northwind Analytics"]["officeDays"]),
+                         ("unstated", None))
+        self.assertIsNone(jobs["Larkspur Health AI"]["officeDays"])
+        self.assertEqual((jobs["Quillmark"]["workArrangement"], jobs["Quillmark"]["officeDays"]), ("remote", None))
+
     def test_pay_verdicts_follow_the_given_targets(self):
         """Nothing assumes one candidate's numbers: the same job changes verdict with --floor/--target/--optimum."""
         default = self.run_export()["jobs"][0]["pay"]["verdict"]

@@ -28,6 +28,15 @@ per-file diff commands.
   assumes one candidate's numbers. The demo fixture is exported from a fictional workspace built
   at test time.
 
+- **`/rank` records how each job is worked** (#2, `.claude/commands/rank.md`,
+  `tools/rank_state.py`, `tools/export_snapshot.py`, `jobsleuth/schema/snapshot.schema.json`) -
+  the scoring agent reads `work_arrangement` (`remote`, `hybrid`, `onsite` or `unstated`) and
+  `office_days` (1-5, only when the posting states them) from the cleaned posting text, never
+  guessed. `rank_state.py apply` stores them and echoes them in each row; a result without an
+  arrangement keeps the stored pair, and a remote arrangement drops any stored office days. The
+  snapshot gains optional `workArrangement` and `officeDays` on each job, so an app can filter on
+  remote, hybrid or in-office; jobs ranked before this export `unstated` and `null`.
+
 - **CI runs the Python suite on Windows** (`.github/workflows/ci.yml` `python-tests-windows`) - every
   job ran on Ubuntu, so a Windows-only failure reached master with all checks green: #480's test
   (an atomic rename that Windows file locking refuses) and #486's (a tool printing non-ASCII JSON

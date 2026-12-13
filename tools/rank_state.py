@@ -68,6 +68,8 @@ AGENT_STATUSES = ("scored", "expired", "unreachable")
 # The values the two veto gates may take (rank.md Step 2). Step 5's veto is an
 # exact match on "FAIL", so any other spelling would shortlist a deal-breaker.
 GATE_VERDICTS = ("PASS", "FAIL", "FLAG")
+# How a job is worked, as the scoring agent reads it from the posting (rank.md Step 2).
+WORK_ARRANGEMENTS = ("remote", "hybrid", "onsite", "unstated")
 
 # A posting that could not be fetched is `unreachable`, not `expired`, and is
 # retried on later runs (#534). It gives up to `expired` only after this many
@@ -572,6 +574,22 @@ def cmd_apply(args) -> int:
         # date and make the entry immortal to rule 6's sweep.
         if result.get("deadline"):
             entry["deadline"] = result["deadline"]
+        # How the job is worked, read by the scoring agent from the posting.
+        # Same rule as the deadline: a result without a valid arrangement (an
+        # agent on an older prompt) keeps the stored pair. office_days belongs
+        # to the arrangement it came with, so a new arrangement replaces both.
+        arrangement = result.get("work_arrangement")
+        if arrangement in WORK_ARRANGEMENTS:
+            entry["work_arrangement"] = arrangement
+            days = result.get("office_days")
+            valid_days = (
+                arrangement in ("hybrid", "onsite")
+                and isinstance(days, int) and not isinstance(days, bool) and 1 <= days <= 5
+            )
+            if valid_days:
+                entry["office_days"] = days
+            else:
+                entry.pop("office_days", None)
         for field in ("strengths", "gaps"):
             value = result.get(field)
             if isinstance(value, list):
@@ -605,6 +623,8 @@ def cmd_apply(args) -> int:
                 "score": score,
                 "verdict": entry["rank_verdict"],
                 "location_verdict": entry["location_verdict"],
+                "work_arrangement": entry.get("work_arrangement"),
+                "office_days": entry.get("office_days"),
                 "language_gate": entry["language_gate"],
                 "language_note": entry.get("language_note"),
                 "deadline": entry.get("deadline"),

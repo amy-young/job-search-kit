@@ -57,6 +57,8 @@
     "minBelowFloor": false
    },
    "locationVerdict": "PASS",
+   "workArrangement": "remote",
+   "officeDays": null,
    "locationFlag": null,
    "languageFlag": null,
    "tracked": "role"
@@ -90,6 +92,8 @@
     "minBelowFloor": false
    },
    "locationVerdict": "FLAG",
+   "workArrangement": "hybrid",
+   "officeDays": 2,
    "locationFlag": {
     "category": "heavy travel",
     "reason": "Travel of 25 to 40 percent; heavy travel is flagged"
@@ -126,6 +130,8 @@
     "minBelowFloor": false
    },
    "locationVerdict": "FLAG",
+   "workArrangement": "hybrid",
+   "officeDays": null,
    "locationFlag": {
     "category": "office days unstated",
     "reason": "The location is Bellevue, WA, but office days are not stated"
@@ -162,6 +168,8 @@
     "minBelowFloor": true
    },
    "locationVerdict": "PASS",
+   "workArrangement": "unstated",
+   "officeDays": null,
    "locationFlag": null,
    "languageFlag": null,
    "tracked": "role"
@@ -186,6 +194,8 @@
    ],
    "pay": null,
    "locationVerdict": "PASS",
+   "workArrangement": "unstated",
+   "officeDays": null,
    "locationFlag": null,
    "languageFlag": null,
    "tracked": null
@@ -218,6 +228,8 @@
     "minBelowFloor": true
    },
    "locationVerdict": "PASS",
+   "workArrangement": "unstated",
+   "officeDays": null,
    "locationFlag": null,
    "languageFlag": null,
    "tracked": null

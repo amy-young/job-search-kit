@@ -54,28 +54,33 @@ TRACKER = [
 ]
 
 
-def _job(title, company, score, verdict, location, posted, strengths, gaps, loc="PASS", deadline=None, status="ranked"):
+def _job(title, company, score, verdict, location, posted, strengths, gaps, loc="PASS", deadline=None, status="ranked",
+         arrangement=None, office_days=None):
     slug = "-".join("".join(c if c.isalnum() else " " for c in title.lower()).split())
     return {"title": title, "company": company, "url": f"https://jobs.example.com/{company.split()[0].lower()}/{slug}",
             "location": location, "first_seen": posted, "posted_date": posted, "deadline": deadline, "fit": "high",
             "status": status, "portal": "demo", "source": "cli", "rank_score": score, "rank_verdict": verdict,
             "rank_date": "2026-11-16", "location_verdict": loc, "language_gate": "PASS",
-            "strengths": strengths, "gaps": gaps, "guard": "clean"}
+            "strengths": strengths, "gaps": gaps, "guard": "clean",
+            # Jobs ranked before rank.md asked for the arrangement carry neither key.
+            **({"work_arrangement": arrangement} if arrangement else {}),
+            **({"office_days": office_days} if office_days else {})}
 
 
 SEEN = {
     "northwind-enable": _job("AI Enablement Lead", "Northwind Analytics", 84, "Strong Fit", "United States", "2026-10-30",
                              ["Runs an AI champions network and internal training, which matches the candidate's enablement work",
                               "Base pay is $185K to $230K, remote across the US"],
-                             ["Wants 8+ years at a SaaS company"]),
+                             ["Wants 8+ years at a SaaS company"], arrangement="remote"),
     "larkspur-deploy": _job("Deployment Strategist", "Larkspur Health AI", 78, "Strong Fit", "Seattle, WA", "2026-10-25",
                             ["Healthcare AI deployment with workflow discovery and adoption playbooks",
                              "Pay is $170K-$210K"],
-                            ["Travel of 25 to 40 percent; heavy travel is flagged"], loc="FLAG"),
+                            ["Travel of 25 to 40 percent; heavy travel is flagged"], loc="FLAG",
+                            arrangement="hybrid", office_days=2),
     "bluefin-ops": _job("AI Operations Program Manager", "Bluefin Robotics", 74, "Good Fit", "Bellevue, WA", "2026-11-12",
                         ["Program management across research and product teams", "Range $195K-$250K"],
                         ["The location is Bellevue, WA, but office days are not stated"], loc="FLAG",
-                        deadline="2026-11-24"),
+                        deadline="2026-11-24", arrangement="hybrid"),
     "quillmark-pmm": _job("Product Marketing Manager, AI", "Quillmark", 69, "Good Fit", "Seattle, WA", "2026-11-11",
                           ["Positioning and competitive intelligence for an AI product"],
                           ["Pay is $140K-$185K, below the target", "3-5 years of B2B PMM launch ownership"]),

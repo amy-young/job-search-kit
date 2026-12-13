@@ -120,6 +120,8 @@
     "gaps": {"$ref": "#/$defs/stringList"},
     "pay": {"$ref": "#/$defs/pay"},
     "locationVerdict": {"type": ["string", "null"], "enum": ["PASS", "FLAG", null]},
+    "workArrangement": {"type": "string", "enum": ["remote", "hybrid", "onsite", "unstated"], "description": "How the job is worked, read from the posting by /rank; optional, absent in snapshots from exporters before it"},
+    "officeDays": {"type": ["integer", "null"], "enum": [1, 2, 3, 4, 5, null], "description": "Office days a week for a hybrid or onsite job whose posting states them; optional"},
     "locationFlag": {
      "type": ["object", "null"], "additionalProperties": false, "required": ["category", "reason"],
      "properties": {"category": {"type": "string"}, "reason": {"type": ["string", "null"]}}

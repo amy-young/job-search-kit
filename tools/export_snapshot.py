@@ -42,6 +42,7 @@ TOOL_REPO = Path(__file__).resolve().parent.parent
 SCHEMA_PATH = TOOL_REPO / "jobsleuth" / "schema" / "snapshot.schema.json"
 DOC_DIRS = ("cv", "cover_letters")
 GATE_WORDS = ("PASS", "FAIL", "FLAG")
+WORK_ARRANGEMENTS = ("remote", "hybrid", "onsite", "unstated")
 NAME_RE = re.compile(r"^\s*-\s*\*\*Name:\*\*\s*(.+?)\s*$", re.M)
 
 
@@ -71,6 +72,14 @@ def as_int(v) -> int | None:
     except ValueError:
         return None
     return int(round(n)) if math.isfinite(n) else None
+
+
+def office_days(e: dict) -> int | None:
+    """Office days a week, only for a hybrid or onsite job whose posting stated them (1-5)."""
+    if e.get("work_arrangement") not in ("hybrid", "onsite"):
+        return None
+    n = e.get("office_days")
+    return n if isinstance(n, int) and not isinstance(n, bool) and 1 <= n <= 5 else None
 
 
 def text_list(v) -> list[str]:
@@ -170,6 +179,9 @@ def export_jobs(ranked: list[dict], t: Targets) -> list[dict]:
             "gaps": gaps,
             "pay": pay_block(bd.parse_pay("; ".join(strengths + gaps)), t),
             "locationVerdict": e.get("_loc") if e.get("_loc") in GATE_WORDS else None,
+            # How the job is worked (rank.md Step 2); jobs ranked before the field existed read as unstated.
+            "workArrangement": e.get("work_arrangement") if e.get("work_arrangement") in WORK_ARRANGEMENTS else "unstated",
+            "officeDays": office_days(e),
             "locationFlag": loc_flag,
             "languageFlag": lang,
             "tracked": "role" if e.get("_tracked") else ("company" if e.get("_co_tracked") else None),

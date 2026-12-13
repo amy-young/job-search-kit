@@ -456,6 +456,55 @@ class Apply(RankStateCase):
         self.assertNotIn("guard", self.read_state()["a"])
         self.assertIsNone(out["ranked"][0]["guard"])
 
+    def test_apply_persists_work_arrangement_and_office_days(self):
+        self.write_state({"a": entry(status="new")})
+        out = self.run_tool("apply", "--results", self.results([
+            self._scored(work_arrangement="hybrid", office_days=3)]))
+        state = self.read_state()["a"]
+        self.assertEqual((state["work_arrangement"], state["office_days"]), ("hybrid", 3))
+        row = out["ranked"][0]
+        self.assertEqual((row["work_arrangement"], row["office_days"]), ("hybrid", 3))
+
+    def test_missing_arrangement_keeps_the_stored_pair(self):
+        # An agent on the old prompt returns neither key: absence is not a correction.
+        self.write_state({"a": entry(status="new", work_arrangement="onsite", office_days=5)})
+        out = self.run_tool("apply", "--results", self.results([self._scored()]))
+        state = self.read_state()["a"]
+        self.assertEqual((state["work_arrangement"], state["office_days"]), ("onsite", 5))
+        self.assertEqual(out["ranked"][0]["work_arrangement"], "onsite")
+
+    def test_without_any_arrangement_rows_carry_none(self):
+        self.write_state({"a": entry(status="new")})
+        out = self.run_tool("apply", "--results", self.results([self._scored()]))
+        self.assertNotIn("work_arrangement", self.read_state()["a"])
+        self.assertIsNone(out["ranked"][0]["work_arrangement"])
+        self.assertIsNone(out["ranked"][0]["office_days"])
+
+    def test_new_remote_arrangement_drops_stored_office_days(self):
+        self.write_state({"a": entry(status="new", work_arrangement="hybrid", office_days=2)})
+        self.run_tool("apply", "--results", self.results([
+            self._scored(work_arrangement="remote", office_days=2)]))
+        state = self.read_state()["a"]
+        self.assertEqual(state["work_arrangement"], "remote")
+        self.assertNotIn("office_days", state)
+
+    def test_unknown_arrangement_is_ignored(self):
+        self.write_state({"a": entry(status="new", work_arrangement="hybrid", office_days=2)})
+        self.run_tool("apply", "--results", self.results([
+            self._scored(work_arrangement="flexible", office_days=4)]))
+        state = self.read_state()["a"]
+        self.assertEqual((state["work_arrangement"], state["office_days"]), ("hybrid", 2))
+
+    def test_invalid_office_days_are_dropped(self):
+        for days in (0, 6, "3", True, 2.5, None):
+            with self.subTest(days=days):
+                self.write_state({"a": entry(status="new")})
+                self.run_tool("apply", "--results", self.results([
+                    self._scored(work_arrangement="hybrid", office_days=days)]))
+                state = self.read_state()["a"]
+                self.assertEqual(state["work_arrangement"], "hybrid")
+                self.assertNotIn("office_days", state)
+
     def test_apply_normalises_the_guard_verdict(self):
         # The agent may return the gate's first line verbatim; the stored value
         # is "clean" for any clean verdict (with or without the context
