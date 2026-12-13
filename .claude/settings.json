@@ -21,7 +21,11 @@
       "Bash(python tools/posting_guard.py:*)",
       "Bash(python3 tools/posting_guard.py:*)",
       "Bash(python tools/html_report.py:*)",
-      "Bash(python3 tools/html_report.py:*)"
+      "Bash(python3 tools/html_report.py:*)",
+      "Bash(python tools/build_pdf.py:*)",
+      "Bash(python3 tools/build_pdf.py:*)",
+      "Bash(python tools/cover_to_docx.py:*)",
+      "Bash(python3 tools/cover_to_docx.py:*)"
     ],
     "ask": [
       "Edit(.claude/settings.json)",

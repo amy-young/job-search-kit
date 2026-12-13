@@ -112,6 +112,17 @@ ALLOWED_PERMISSIONS = {
     # the script refuses any --out that does not end in .html.
     "Bash(python tools/html_report.py:*)",
     "Bash(python3 tools/html_report.py:*)",
+    # /apply Step 5a. build_pdf.py compiles one .tex straight inside cv/ or
+    # cover_letters/ with shell escape off, after refusing any file reference
+    # that reaches outside the folder, which is why the grant names the script
+    # and not the TeX engine.
+    "Bash(python tools/build_pdf.py:*)",
+    "Bash(python3 tools/build_pdf.py:*)",
+    # /apply Step 5e. cover_to_docx.py reads one .tex directly inside
+    # cover_letters/ and writes only the .docx next to it, then checks its words
+    # against the letter's PDF.
+    "Bash(python tools/cover_to_docx.py:*)",
+    "Bash(python3 tools/cover_to_docx.py:*)",
 }
 
 # Rules that must stay in .claude/settings.json permissions.ask. An ask rule
