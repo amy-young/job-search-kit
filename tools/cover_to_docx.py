@@ -1,23 +1,37 @@
 #!/usr/bin/env python3
-"""Convert cover.cls cover letters (.tex) to editable Word (.docx) files that match the PDF layout.
+"""Make an editable Word (.docx) copy of a cover.cls cover letter that matches its PDF layout.
 
-Usage:  python tools/cover_to_docx.py <out_dir> cover_letters/cover_<role>.tex [...]
+Usage:  python3 tools/cover_to_docx.py cover_letters/cover_<company>_<role>.tex
 
+- Takes one .tex directly inside cover_letters/ and writes cover_<company>_<role>.docx next to it.
+  Refuses links, other folders and other file types, so /apply (and JobSleuth's Apply run) can run
+  it without a prompt: it writes nothing but that one .docx.
+- Then checks the copy: its words must match the letter's PDF (build that first with
+  tools/build_pdf.py). The date line and bullet characters are ignored, and so are spaces and
+  hyphens, because PDF text extraction splits words at line ends. Exit 0 = written and matching,
+  1 = refused, failed or mismatched, 2 = skipped (python-docx is not installed).
 - The date is today's date as plain text (the .tex uses \\today); edit it in Word before sending.
 - A letter that carries the \\enlargethispage page-fit line gets a smaller bottom margin, as in its PDF.
 - Bullet labels stay unbolded, matching the PDF (Raleway-Medium has no bold face there).
-- Check the result: open in Word (or render to PDF), confirm 1 page, and compare its words with
-  the letter's PDF. Word output is a separate copy; edits made in Word don't flow back to the .tex.
+- The page count can't be checked without Word: open the copy once and confirm it is 1 page.
+  Word output is a separate copy; edits made in Word don't flow back to the .tex.
 - Needs python-docx (pip install python-docx). Fonts: Raleway Medium and Lato Light must be
   installed for Word to show the same look.
 """
-import re, sys, pathlib
+import argparse, re, sys, pathlib, unicodedata
 from datetime import date
-from docx import Document
-from docx.shared import Pt, Cm, RGBColor
-from docx.enum.text import WD_ALIGN_PARAGRAPH
-from docx.oxml.ns import qn
-from docx.oxml import OxmlElement
+
+try:
+    from docx import Document
+    from docx.shared import Pt, Cm, RGBColor
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
+    from docx.oxml.ns import qn
+    from docx.oxml import OxmlElement
+except ImportError:  # reported by main() as a skip, so importing this file for tests still works
+    Document = None
+
+REPO = pathlib.Path(__file__).resolve().parent.parent
+FOLDER = "cover_letters"
 
 BODY, NAME = "Raleway Medium", "Lato Light"
 DATE = f"{date.today():%B} {date.today().day}, {date.today().year}"
@@ -65,7 +79,7 @@ def bullet(doc, label, rest):
     font(p.add_run(label), BODY, 11, "2B2B2B", bold=False)  # PDF shows labels unbolded (Raleway-Medium has no bold face)
     font(p.add_run(rest), BODY, 11, "2B2B2B")
 
-def convert(tex, out_dir):
+def convert(tex, out):
     s = tex.read_text(encoding="utf-8")
     body = s[s.index("\\begin{document}"):]
     enlarge = "\\enlargethispage" in body
@@ -101,8 +115,99 @@ def convert(tex, out_dir):
             txt, i = brace(body, m.end())
             after = {"lettercontent": 13, "closing": 26, "signature": 0}[kind]
             para(doc, clean(txt), after=after)
-    out = pathlib.Path(out_dir) / (tex.stem + ".docx")
-    doc.save(out); print(out)
+    doc.save(out)
 
-for t in sys.argv[2:]:
-    convert(pathlib.Path(t), sys.argv[1])
+
+class Refused(Exception):
+    pass
+
+
+def resolve_source(arg, root):
+    """The .tex to convert; refuses anything but one existing file directly in cover_letters/."""
+    raw = pathlib.Path(arg)
+    path = raw if raw.is_absolute() else pathlib.Path.cwd() / raw
+    if path.is_symlink():
+        raise Refused(f"{arg} is a link; convert the file itself")
+    path = path.resolve()
+    if path.suffix != ".tex":
+        raise Refused(f"{arg} is not a .tex file")
+    if path.parent != (root / FOLDER).resolve():
+        raise Refused(f"{arg} is not directly inside {FOLDER}/")
+    if not path.is_file():
+        raise Refused(f"{arg} does not exist")
+    out = path.with_suffix(".docx")
+    if out.is_symlink():
+        raise Refused(f"{out.name} is a link; remove it first")
+    return path, out
+
+
+BULLETS = "\u2022\u2023\u25cf\u25e6\u2219\u2027\u00b7\ufffd"
+DATE_RE = re.compile(r"(January|February|March|April|May|June|July|August|September|October|November|December)"
+                     r"\s+\d{1,2},\s+\d{4}")
+
+
+def fold(text):
+    """Letters, digits and punctuation only: no date, bullets, spaces or hyphens."""
+    text = unicodedata.normalize("NFKC", text)
+    text = DATE_RE.sub("", text)
+    text = text.translate({ord(c): None for c in BULLETS})
+    text = re.sub(r"[\u2010\u2011\u00ad-]", "", text)
+    text = text.replace("\u2019", "'").replace("\u2018", "'").replace("\u201c", '"').replace("\u201d", '"')
+    return re.sub(r"\s+", "", text)
+
+
+def docx_text(path):
+    return "\n".join(p.text for p in Document(str(path)).paragraphs)
+
+
+def pdf_text(path):
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+    from verify_pdf import extract_text_layer
+    return extract_text_layer(path)[0]
+
+
+def compare(docx_path, pdf_path):
+    """None when the words match, else a short note showing where they part."""
+    a, b = fold(docx_text(docx_path)), fold(pdf_text(pdf_path))
+    if a == b:
+        return None
+    i = next((k for k in range(min(len(a), len(b))) if a[k] != b[k]), min(len(a), len(b)))
+    return f"Word copy has ...{a[max(0, i - 30):i + 30]}... where the PDF has ...{b[max(0, i - 30):i + 30]}..."
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Write cover_letters/<name>.docx from cover_letters/<name>.tex "
+                                                 "and check its words against the letter's PDF.")
+    parser.add_argument("tex", help="cover_letters/cover_<company>_<role>.tex")
+    parser.add_argument("--root", type=pathlib.Path, default=REPO, help=argparse.SUPPRESS)
+    args = parser.parse_args(argv)
+    try:
+        tex, out = resolve_source(args.tex, args.root.resolve())
+    except Refused as e:
+        print(f"refused: {e}", file=sys.stderr)
+        return 1
+    pdf = tex.with_suffix(".pdf")
+    if not pdf.is_file():
+        print(f"refused: {pdf.name} not found; build it first with tools/build_pdf.py", file=sys.stderr)
+        return 1
+    if Document is None:
+        print("skipped: python-docx is not installed (pip install python-docx)", file=sys.stderr)
+        return 2
+    try:
+        convert(tex, out)
+    except PermissionError:
+        print(f"failed: {out.name} is open in Word or locked; close it and run again", file=sys.stderr)
+        return 1
+    except (ValueError, OSError) as e:
+        print(f"failed: could not convert {tex.name} ({e})", file=sys.stderr)
+        return 1
+    diff = compare(out, pdf)
+    if diff:
+        print(f"mismatch: {out.name} does not match {pdf.name}. {diff}", file=sys.stderr)
+        return 1
+    print(f"ok: {out.relative_to(args.root.resolve()).as_posix()} written; its words match {pdf.name}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

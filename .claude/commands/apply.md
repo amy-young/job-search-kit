@@ -351,9 +351,19 @@ Failures here are template-level problems: fix them in the `<CV_EXT>` source (e.
 
 **4. Clean up:** delete the extracted `.txt` file.
 
-### 5e. Clean up build artifacts
+### 5e. Word copy of the cover letter
 
-After the final clean compile (and after 5b-5d have passed), delete the intermediate files the compile command left behind. Keep the source (`<CV_EXT>`/`<COVER_EXT>`), the `.pdf`, and every template asset (`cover.cls`, `OpenFonts/`, a custom template's files).
+Once the cover letter's PDF is final (5b and 5c passed), make its Word copy so the user can edit the letter or paste it into a form:
+
+```bash
+python3 tools/cover_to_docx.py cover_letters/cover_<company>_<role>.tex
+```
+
+It writes `cover_letters/cover_<company>_<role>.docx` and nothing else, then checks that the copy's words match the PDF. Exit 0 = written and matching. Exit 1 = refused, failed or mismatched: read its message (a mismatch quotes where the two part; "open in Word" means close the file and run it again), fix the cause, and never present a Word copy that failed the check. Exit 2 = skipped because python-docx is not installed: say so in Step 6 (`pip install python-docx`) and go on; the PDF is still the application. Only for the stock `cover.cls` letter; a custom cover template has no Word copy, so skip this step and say so. If the letter changes after this step, rebuild its PDF (5a-5c) and run this again, so the two never disagree.
+
+### 5f. Clean up build artifacts
+
+After the final clean compile (and after 5b-5e have passed), delete the intermediate files the compile command left behind. Keep the source (`<CV_EXT>`/`<COVER_EXT>`), the `.pdf`, the cover letter's `.docx`, and every template asset (`cover.cls`, `OpenFonts/`, a custom template's files).
 
 - **Stock or custom LaTeX toolchain:**
   ```bash
@@ -385,6 +395,9 @@ Show the flag table from `10-echo-traps.md` with each original, its rewrite, and
 List the files written:
 - `cv/main_<company>_<role><CV_EXT>`
 - `cover_letters/cover_<company>_<role><COVER_EXT>`
+- `cover_letters/cover_<company>_<role>.docx` (the Word copy from 5e, or why there is none)
+
+Tell the user that the Word copy is for editing and for pasting into application forms. Edits made in Word don't flow back to the `.tex`, so a letter edited in Word is sent from Word (Save As PDF).
 
 Tell the user: "Both files are ready for your review. Open them to check the final output before compiling."
 
