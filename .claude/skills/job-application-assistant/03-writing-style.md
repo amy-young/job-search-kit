@@ -16,6 +16,14 @@ framework_version: 1.2.1
    - **Flag it:** Combining academic + industry experience into a single claim that implies it was all industry; describing work using the posting's specific terminology when the actual work was adjacent but not the same.
    - **Never:** Claiming experience the candidate doesn't have; implying they worked in a domain they haven't.
    When a bullet falls in the "flag it" zone, present it to the user after drafting with: "This bullet is a stretch because X. Keep, soften, or drop?" If the evaluation experience match score is below 50, warn before proceeding to drafting that extensive reframing would be needed.
+7. **One claim, one source line.** Every factual claim about the candidate (what they did, for whom, at what scale, to whom they reported or presented, what it cost, what it led to) must come from **a single line** of the sources (`01-candidate-profile.md`, the master CV, CLAUDE.md's Candidate Profile). Two true facts from two different lines do not make a true sentence. Specifically, never:
+   - **Move a detail between lines:** a client, an audience, a scope ("across all 12 regional offices"), a number or a cost from one line attached to the work in another. Two lines about the same employer are still two lines: "led research for clients A and B, reporting to boards" is only grounded if one line says both.
+   - **Widen a scope:** the people a program serves are not the people the candidate trained, led or reached; a cost for one step of a system is not the cost of the system.
+   - **Relabel an employer or role:** a consulting firm is not "a marketing agency"; a project role is not a job title. Use the source's own noun.
+   - **Add a conclusion the source doesn't state:** "so I know where X helps researchers", "I already track Y". A "so", "which means" or "that's why" about the candidate needs its own source line.
+   - **Pick a side when the sources disagree** (1,200+ in one, 1,500+ in another): stop and ask the user which is right, then fix the source per the standing rule at the top of `/apply`. Never choose one silently.
+
+   A sentence may still carry two facts when the second has its own source line and the sentence makes no new link between them ("I run the onboarding program, and I manage the customer database"). Opinions and forward-looking statements ("my first move would be...") are not claims about the past and need no source line, but they must not smuggle one in. Tailored CVs and earlier cover letters are never sources: copying a sentence from one copies its errors.
 
 ## Tone
 - **Warm but direct.** Friendly and approachable, but confident without arrogance.

@@ -43,6 +43,7 @@ When the user provides a job posting (URL or text), follow this workflow:
 - Create `cover_letters/cover_<company>_<role>.tex`
 - Ensure the letter connects specific experience to the role requirements
 - Check the letter (and any form free text) against `10-echo-traps.md` the same way
+- Build the claim ledger from `/apply` Step 2 (each claim beside its one source line, rule 7 of `03-writing-style.md`) and show it to the user with the letter
 
 ### Step 3b: Record the Application
 - Run this once both documents exist. A CV or cover letter drafted alone is not yet an application.

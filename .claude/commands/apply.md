@@ -127,6 +127,9 @@ Also read the most recent existing CV and cover letter files for concrete struct
 - Keep to approximately one page
 - Any mention of agentic coding or AI tooling must reference **Claude Code** by name
 
+### Claim ledger (both documents)
+Before writing to disk, list every factual claim about the candidate in the cover letter and in the CV's tailored profile statement and bullets, each beside the **one** source line it comes from, quoted, with its file (`01-candidate-profile.md`, `cv/main_example.tex` or `CLAUDE.md`). Apply rule 7 of `03-writing-style.md` (one claim, one source line) as you go: a claim that needs two lines to support it is split into two claims or rewritten until each part has its own line, and a claim with no line is cut. If two sources disagree on a figure, title, date or audience, stop and ask the user before drafting that claim. Keep the ledger in working memory with the drafts; it goes to the reviewer in Step 3 and to the user in Step 6.
+
 Write both files to disk. Keep the exact text of both drafts in working memory — you will pass them inline to the reviewer in Step 3 and revise them in Step 4 without re-reading.
 
 ---
@@ -171,6 +174,8 @@ Do NOT read `05-cv-templates.md` or `06-cover-letter-templates.md` — those gov
 ### 3. Factual Grounding Audit
 Compare every date, employer, job title, and quantitative metric in both drafts against the union of three sources: `.claude/skills/job-application-assistant/01-candidate-profile.md` + the master CV baseline template (`cv/main_example.tex`) + `CLAUDE.md`'s Candidate Profile section. A claim is grounded if ANY of these sources supports it. Mismatches between these three sources themselves must be reported to the user as a profile-consistency warning rather than treated as draft drift. Draft mismatches must be flagged as Part A edits with `"reason": "grounding"` so they can be distinguished from style changes. Keep the tolerance honest: reframed emphasis is fine; changed facts and escalated numbers are not.
 
+Then audit **whole claims, not only their parts**, against the drafter's claim ledger (passed inline below the drafts). For each claim, read the quoted source line and ask whether that one line supports the sentence as written, per rule 7 of `03-writing-style.md`: a client, audience, scope, number or cost moved from another line; a widened scope; an employer or role relabelled; a "so"/"which means" conclusion the line doesn't state. Every number in a claim can be right and the claim still wrong. Flag each failure as a Part A edit with `"reason": "grounding"` and a `"source"` field quoting the line, and flag any ledger entry whose quoted line does not exist in the named file.
+
 ### 4. Drafts to Review
 Both drafts are provided inline below. Do NOT use the Read tool on the draft files — use these exact texts.
 
@@ -181,6 +186,10 @@ Both drafts are provided inline below. Do NOT use the Read tool on the draft fil
 <COVER_LETTER_DRAFT file="cover_letters/cover_<COMPANY>_<ROLE><COVER_EXT>">
 <INSERT_COVER_LETTER_DRAFT_HERE>
 </COVER_LETTER_DRAFT>
+
+<CLAIM_LEDGER>
+<INSERT_CLAIM_LEDGER_HERE>
+</CLAIM_LEDGER>
 
 ### 5. Job Posting
 <JOB_POSTING>
@@ -235,6 +244,7 @@ Once the reviewer agent returns its feedback:
    Use Edit for targeted changes; only re-read a file if an edit fails because the surrounding text has shifted.
 3. Do NOT incorporate any suggestion that would fabricate skills or experience. If a posting requirement is a genuine gap, acknowledge it honestly and frame adjacent experience instead.
 4. **Re-check what this step changed.** The reviewer only saw the first drafts. Run the traps in `10-echo-traps.md` over every sentence you added or rewrote in items 1 and 2, above all the woven-in company research (that is where website echoes come in), rewrite any new hit and add it to the flag table.
+5. **Keep the claim ledger in step.** Every claim an edit adds or rewrites gets its one source line in the ledger under rule 7 of `03-writing-style.md`, exactly as in Step 2; a reviewer suggestion that can't be sourced that way is not applied.
 
 After all edits are applied, the two files on disk are the final drafts.
 
@@ -382,6 +392,9 @@ Run the full verification checklist from `CLAUDE.md` now — this is the **only*
 
 ### Verification Checklist
 Report pass/fail for each item in the CLAUDE.md verification checklist (factual accuracy, targeting, consistency, quality).
+
+### Claim Sources
+Show the final claim ledger as a table: each claim as it reads in the letter or CV, and the one source line it rests on (quoted, with its file). The user reads this to catch a wrong statement before anything is sent. List any claim you softened or cut for grounding, and any disagreement between the sources the user still needs to settle in the master copy.
 
 ### Key Tailoring Decisions
 Summarize 3-5 key decisions made to tailor the application:
