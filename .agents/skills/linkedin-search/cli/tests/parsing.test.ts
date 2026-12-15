@@ -375,3 +375,35 @@ describe("parsePostedAgo", () => {
     expect(parsePostedAgo(null)).toBeNull();
   });
 });
+
+// The "Base pay range" box as LinkedIn's guest page renders it (markup copied from
+// posting 4483492929's guest response on 2026-12-12; whitespace trimmed). The
+// description of that posting never states pay, so before this the tool passed
+// none to /rank and the job was scored "no pay listed".
+const PAY_BOX = `<div class="compensation compensation--above-description compensation--jserp">
+  <p class="compensation__description">This range is provided by Multimedia Solutions.</p>
+  <div class="compensation__salary-range">
+    <h3 class="compensation__heading">Base pay range</h3>
+    <div class="salary compensation__salary">
+      $75,000.00/yr - $125,000.00/yr
+    </div>
+  </div>
+</div>`;
+
+describe("parseJobDetail published pay range", () => {
+  const page = (extra: string) =>
+    `<h1 class="top-card-layout__title">AI Content Strategist (Remote)</h1>${extra}<div class="show-more-less-html__markup"><p>No pay in this text.</p></div>`;
+
+  test("reads the Base pay range box", () => {
+    expect(parseJobDetail(page(PAY_BOX), "1").pay).toBe("$75,000.00/yr - $125,000.00/yr");
+  });
+
+  test("pay is null when the posting has no pay box", () => {
+    expect(parseJobDetail(page(""), "2").pay).toBeNull();
+  });
+
+  test("ignores salaries on similar-job cards, which use a different class", () => {
+    const similar = `<div class="job-posting-benefits__text salary-info">$150,000.00 - $190,000.00</div>`;
+    expect(parseJobDetail(page(similar), "3").pay).toBeNull();
+  });
+});

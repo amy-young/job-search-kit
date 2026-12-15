@@ -63,6 +63,8 @@ export interface JobDetail extends JobCard {
   employmentType: string | null
   jobFunction: string | null
   industries: string | null
+  /** The employer's published pay range from the posting's "Base pay range" box, e.g. "$75,000.00/yr - $125,000.00/yr". */
+  pay: string | null
   /** false when applyState is "closed" or "likely-closed"; see applyState. */
   isActive: boolean
   /**
@@ -361,6 +363,17 @@ export function parseJobDetail(html: string, id: string): JobDetail {
   // Absence of the banner is absence of evidence, not proof the posting is
   // open - markup drift or a consent-walled response also renders no banner -
   // so the checks below decide; isActive: true means "open" or "unknown".
+  //
+  // Published pay range. LinkedIn renders it above the description as
+  //   <h3 class="compensation__heading">Base pay range</h3>
+  //   <div class="salary compensation__salary">$75,000.00/yr - $125,000.00/yr</div>
+  // and shows it as the pay chip on the full page. It is often absent from the
+  // description text itself, so without this a ranked job reads "no pay listed".
+  // Only this box is read: similar-job cards elsewhere carry their own salaries.
+  // Matched as a whole class name, so the wrapping compensation__salary-range is not.
+  const payMatch = html.match(/class="(?:[^"]*\s)?compensation__salary(?:\s[^"]*)?"[^>]*>([\s\S]*?)<\/div>/i)
+  const pay = payMatch ? clean(payMatch[1]) || null : null
+
   // Match the description class as a token anywhere in the class list, as
   // extractDivContent does: a class placed before it must not push the
   // boundary off and turn the whole page (description included) into topcard.
@@ -395,6 +408,7 @@ export function parseJobDetail(html: string, id: string): JobDetail {
     employmentType: criteria["employment type"] ?? null,
     jobFunction: criteria["job function"] ?? null,
     industries: criteria["industries"] ?? null,
+    pay,
     isActive,
     applyState,
     postedAgo,

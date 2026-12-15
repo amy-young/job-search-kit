@@ -70,6 +70,7 @@ export async function runDetail(opts: DetailOpts): Promise<number> {
         job.title,
         `${job.company || "—"} · ${job.location || "—"}`,
         "",
+        job.pay ? `Pay: ${job.pay} (base pay range published by the employer)` : "",
         job.seniority ? `Seniority: ${job.seniority}` : "",
         job.employmentType ? `Employment: ${job.employmentType}` : "",
         job.jobFunction ? `Function: ${job.jobFunction}` : "",
