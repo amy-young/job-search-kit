@@ -59,6 +59,7 @@
    "locationVerdict": "PASS",
    "workArrangement": "remote",
    "officeDays": null,
+   "postingCheck": "clean",
    "locationFlag": null,
    "languageFlag": null,
    "tracked": "role"
@@ -94,6 +95,7 @@
    "locationVerdict": "FLAG",
    "workArrangement": "hybrid",
    "officeDays": 2,
+   "postingCheck": "clean",
    "locationFlag": {
     "category": "heavy travel",
     "reason": "Travel of 25 to 40 percent; heavy travel is flagged"
@@ -132,6 +134,7 @@
    "locationVerdict": "FLAG",
    "workArrangement": "hybrid",
    "officeDays": null,
+   "postingCheck": "clean",
    "locationFlag": {
     "category": "office days unstated",
     "reason": "The location is Boulder, CO, but office days are not stated"
@@ -170,6 +173,7 @@
    "locationVerdict": "PASS",
    "workArrangement": "unstated",
    "officeDays": null,
+   "postingCheck": "clean",
    "locationFlag": null,
    "languageFlag": null,
    "tracked": "role"
@@ -196,6 +200,7 @@
    "locationVerdict": "PASS",
    "workArrangement": "unstated",
    "officeDays": null,
+   "postingCheck": "clean",
    "locationFlag": null,
    "languageFlag": null,
    "tracked": null
@@ -230,6 +235,7 @@
    "locationVerdict": "PASS",
    "workArrangement": "unstated",
    "officeDays": null,
+   "postingCheck": "clean",
    "locationFlag": null,
    "languageFlag": null,
    "tracked": null

@@ -128,6 +128,24 @@ class ExportSnapshot(unittest.TestCase):
         self.assertEqual(proc.returncode, 2)
         self.assertIn("all three", proc.stderr.decode("utf-8"))
 
+    def test_posting_check_follows_the_recorded_guard(self):
+        path = self.root / "job_scraper" / "seen_jobs.json"
+        seen = json.loads(path.read_text(encoding="utf-8"))
+        for entry in seen["seen"].values():
+            entry.pop("guard", None)
+        seen["seen"]["northwind-enable"]["guard"] = "clean"
+        seen["seen"]["larkspur-deploy"]["guard"] = "⚠ 1 instruction-like line - review before continuing"
+        seen["seen"]["quillmark-pmm"]["guard"] = "not run: redirect to a file was refused"
+        path.write_text(json.dumps(seen), encoding="utf-8")
+        snap = self.run_export()
+        self.assertEqual(export_snapshot.validate(snap, SCHEMA), [])
+        jobs = {j["company"]: j for j in snap["jobs"]}
+        self.assertEqual(jobs["Northwind Analytics"]["postingCheck"], "clean")
+        self.assertEqual(jobs["Larkspur Health AI"]["postingCheck"], "flagged")
+        self.assertEqual(jobs["Quillmark"]["postingCheck"], "not_run")
+        # Nothing recorded: left out, never "not_run".
+        self.assertNotIn("postingCheck", jobs["Bluefin Robotics"])
+
     def test_pay_verdicts_follow_the_given_targets(self):
         """Nothing assumes one candidate's numbers: the same job changes verdict with --floor/--target/--optimum."""
         default = self.run_export()["jobs"][0]["pay"]["verdict"]
