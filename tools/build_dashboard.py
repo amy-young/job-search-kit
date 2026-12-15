@@ -58,12 +58,12 @@ _AMT = r"(?P<{0}d>\$)?(?P<{0}>(?<![\d,.])\d{{2,3}}(?:,\d{{3}})?(?!\d|,\d))\s*(?P
 PAY_RANGE_RE = re.compile(
     _AMT.format("lo") + r"\s*(?:-|–|—|to)\s*" + _AMT.format("hi") + r"(?P<usd>\s*USD)?", re.I)
 PAY_SINGLE_RE = re.compile(_AMT.format("v") + r"(?P<usd>\s*USD)?", re.I)
-# Mentions of the candidate's own thresholds in ranking text ("below her $160K
+# Mentions of the candidate's own thresholds in ranking text ("below their $150K
 # baseline", "the $200K bar", "optimal $240K+") are not posting pay.
 PAY_REFERENCE_RE = re.compile(
     r"(?:optimal|optimum|target|baseline|floor)\s+(?:level\s+of\s+)?\$?\d{2,3}K\+?"
     r"|\$?\d{2,3}K\+?\s+(?:baseline|target|bar|floor|optimum|optimal|band|level)"
-    r"|(?:below|above|under|over|clears?|reach(?:es)?|exceeds?)\s+(?:her\s+|the\s+)?\$?\d{2,3}K\b",
+    r"|(?:below|above|under|over|clears?|reach(?:es)?|exceeds?)\s+(?:her\s+|his\s+|their\s+|my\s+|the\s+)?\$?\d{2,3}K\b",
     re.I,
 )
 TOTAL_COMP_RE = re.compile(r"\b(OTE|on[- ]target|total comp(?:ensation)?|total cash|TC)\b", re.I)
