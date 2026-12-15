@@ -14,7 +14,7 @@ except ImportError:  # unittest discover -s tests imports modules top-level
     from _bash import find_bash
 
 COMMAND = Path(__file__).resolve().parent.parent / ".claude/commands/reset.md"
-FOLDERS = ("cv", "linkedin", "diplomas", "references", "projects", "postings", "applications")
+FOLDERS = ("cv", "linkedin", "diplomas", "references", "projects", "writing", "postings", "applications")
 BASH = find_bash()
 # The block is POSIX shell by design: Claude Code's Bash tool runs the user's
 # shell, which is zsh on macOS, and the bash-only `shopt` it used to carry

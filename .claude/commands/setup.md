@@ -29,7 +29,7 @@ visibility cannot be determined — warn now and wait:
 Wait for the user's confirmation before showing the path prompt. A private origin, no
 origin, or a non-fork remote needs no warning — continue silently.
 
-Then, before greeting the user, scan the `documents/` folder. Use Glob with `documents/**/*` and count files per subfolder (`cv/`, `linkedin/`, `diplomas/`, `references/`, `projects/`, `applications/`).
+Then, before greeting the user, scan the `documents/` folder. Use Glob with `documents/**/*` and count files per subfolder (`cv/`, `linkedin/`, `diplomas/`, `references/`, `projects/`, `writing/`, `applications/`).
 
 Then welcome the user with a single message that lists three paths. The wording changes based on what was found.
 
@@ -87,6 +87,7 @@ Use Glob with `documents/**/*` to scan the full tree. Print:
 **diplomas/**: [list files, or "(empty)"]
 **references/**: [list files, or "(empty)"]
 **projects/**: [list files, or "(empty)"]
+**writing/**: [list files, or "(empty)"]
 **applications/**: [list subfolders with their files, or "(empty)"]
 
 I will read these and cross-reference before proposing any changes.
@@ -110,7 +111,7 @@ Hold this content in context throughout Path A. Do not re-read.
 
 ### Step A3: Parse Documents
 
-Read each document found in Step A1. Process subfolders in this order: `cv/`, `linkedin/`, `diplomas/`, `references/`, `projects/`, `applications/`.
+Read each document found in Step A1. Process subfolders in this order: `cv/`, `linkedin/`, `diplomas/`, `references/`, `projects/`, `writing/`, `applications/`.
 
 **`cv/` documents:** name, contact (email, phone, LinkedIn, GitHub), education (degree, institution, dates, thesis), work experience (title, company, dates, location, bullets), skills, languages (with any stated proficiency), publications, awards, profile/summary.
 
@@ -121,6 +122,8 @@ Read each document found in Step A1. Process subfolders in this order: `cv/`, `l
 **`references/` documents:** referee name, title, organization; full text of the letter (extract specific quotes); competency language used.
 
 **`projects/` documents:** project name, summary/description, problem domain, tech stack (languages, frameworks, tools), key technical challenges and architectural decisions, measurable outcomes/metrics (e.g. users, performance, stars, impact).
+
+**`writing/` documents:** writing the candidate chose as representative of their voice, in any form (blog posts, reports, articles, newsletters, past cover letters kept outside `applications/`). Read for voice only: sentence length and rhythm, word choice, how they open and close, how formal they are, recurring phrases. Not a source of facts about the candidate: a claim in a writing sample reaches the profile only if a CV, LinkedIn export or reference letter states it too.
 
 **`applications/<company>_<role>/` subfolders:**
 Read the archived source files in their actual format: `.tex` for the stock templates, or the submitted template's extension such as `.typ`; the `*` below is a file glob, not an instruction to rename anything.
@@ -171,7 +174,7 @@ For each skill file, compare extracted document content against the current file
 
 - **`01-candidate-profile.md` (`## Independent Projects`):** Source is `projects/` documents. Extract structured project entries formatted as `- **[PROJECT_NAME]**: [DESCRIPTION with tech stack and measurable outcome]`. Ground all claims in the document text.
 - **`02-behavioral-profile.md`:** Source is LinkedIn About + recommendation letters. Extract recurring themes, adjectives, phrases about how the candidate works. Add only to the "Strongest Behaviors", "How You Work Best", or "Management Style Preferences" sections (the shipped file's `##` headings). Do not overwrite existing scored assessments. Always label inferred additions: *[Inferred from LinkedIn About / Reference letter - review before relying on this]*
-- **`03-writing-style.md`:** Source is `cover_letter.*` files. Extract recurring patterns. Add as observations under "## Patterns Observed in Past Applications". Do not modify existing rules. Only add if 2+ cover letters show a genuine pattern.
+- **`03-writing-style.md`:** Sources are `applications/*/cover_letter.*` files and `writing/` documents. Extract recurring patterns. Add as observations under "## Patterns Observed in Past Applications", each labelled with the file it came from, e.g. *[From writing/quarterly-report.pdf]*. Do not modify existing rules. Only add a pattern that 2+ samples show. A report, article or blog post informs tone, word choice and rhythm, not letter structure: structure observations come from cover letters only.
 - **`04-job-evaluation.md`:** Source is `job_posting.md` + `outcome.md` pairs. If an application reached interview or offer: note role type and sector as a confirmed strong-fit signal. If 2+ applications repeat a no-response or rejection pattern: note it. Add findings under "## Calibration from Past Applications". Do not modify the existing scoring framework.
 - **`05-cv-templates.md`:** Source is `cv_draft.*` files. Extract any profile statement that does not already appear in templates. Label with: *[Used for: <company>_<role>]*. **Ground before extracting:** archived drafts are tailored outputs, not source documents - verify every factual claim in an extracted statement (titles, employers, metrics, technologies) against `01-candidate-profile.md` and drop or correct any claim the profile does not support, keeping only the framing. A tailored draft that drifted must never become a template future applications start from.
 - **`06-cover-letter-templates.md`:** Source is `cover_letter.*` files. Extract opening patterns, bullet structures, closing formulations. Add only what is structurally distinct from existing templates.

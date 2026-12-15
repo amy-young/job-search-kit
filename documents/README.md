@@ -13,6 +13,7 @@ documents/
 ├── diplomas/                    # Degree certificates and transcripts
 ├── references/                  # Reference letters
 ├── projects/                    # Independent project summaries, case studies, or portfolio docs
+├── writing/                     # Writing that sounds like you (blog posts, reports), read for voice
 ├── postings/                    # Raw job posting text, pasted manually for pages Claude can't fetch
 │   └── <Company> - <Job Title>.txt  # Filename = company + job title, content = full posting text
 ├── applications/                # Past job applications
@@ -114,6 +115,24 @@ Summaries, case studies, READMEs, writeups, or documentation for independent, op
 **Naming:** Use descriptive project names, e.g. `project_realtime_chat.md`, `portfolio_compiler.txt`, `open_source_etl.pdf`.
 
 **Tip:** These feed into the `## Independent Projects` section of `01-candidate-profile.md` and provide concrete technical evidence that `/apply` can weave into tailored CVs and cover letters.
+
+---
+
+## writing/
+
+Any writing you think sounds like you: blog posts, reports, articles, newsletters, speeches, or cover letters you wrote before using this tool.
+
+**Supported formats:** `.pdf`, `.md`, `.txt` (convert Word files to PDF first)
+
+**What `/setup` extracts:**
+- Your voice: sentence length and rhythm, word choice, how formal you are, how you open and close, phrases you return to
+- Added to `03-writing-style.md` under "Patterns Observed in Past Applications", each note labelled with the file it came from, and only when 2 or more samples show the same pattern
+
+**Not a source of facts.** A claim in a writing sample (a number, a client, a result) reaches your profile only if your CV, LinkedIn export or a reference letter states it too.
+
+**Tip:** A formal report and a cover letter read differently. Reports and articles shape tone and word choice; the structure of your letters still comes from `06-cover-letter-templates.md` and past cover letters.
+
+**Naming:** Any descriptive name, e.g. `blog_why_research_ops_matters.md`, `2025_annual_report.pdf`.
 
 ---
 
