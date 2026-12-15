@@ -22,6 +22,7 @@ import json
 import math
 import os
 import re
+import sys
 from collections import Counter
 from datetime import date, datetime
 from pathlib import Path
@@ -51,15 +52,32 @@ STAGE_RANK = {"Active": 1, "Interview": 2, "Offer": 3, "Hired": 4}
 # Follow-up nudge threshold: same 10-day default as /outcome Step 2b.
 FOLLOWUP_DAYS = 10
 MAX_FOLLOWUPS = 2
-# Pay targets from the candidate profile (base salary, USD thousands).
-PAY_FLOOR, PAY_TARGET, PAY_OPTIMUM = 160, 200, 240
+# Pay targets (yearly base pay, thousands) from pay_targets.json, which /setup writes
+# (Step 3 item 10). Never hard-coded here: they are the candidate's own numbers.
+PAY_TARGETS_FILE = "pay_targets.json"
+
+
+def load_pay_targets(root: Path) -> tuple[int, int, int] | None:
+    """(floor, target, optimum) from <root>/pay_targets.json, or None when the file is
+    missing or doesn't hold three whole numbers with 0 < floor <= target <= optimum."""
+    try:
+        d = json.loads((root / PAY_TARGETS_FILE).read_text(encoding="utf-8"))
+        t = tuple(d[k] for k in ("floor", "target", "optimum"))
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    if not all(isinstance(v, int) and not isinstance(v, bool) for v in t) or not 0 < t[0] <= t[1] <= t[2]:
+        return None
+    return t  # type: ignore[return-value]
+
+
+PAY_FLOOR, PAY_TARGET, PAY_OPTIMUM = load_pay_targets(ROOT) or (None, None, None)
 # A money amount: $175K, 175K, $182,000, 182,800 (thousands, 2-3 leading digits).
 _AMT = r"(?P<{0}d>\$)?(?P<{0}>(?<![\d,.])\d{{2,3}}(?:,\d{{3}})?(?!\d|,\d))\s*(?P<{0}k>[Kk]\b)?"
 PAY_RANGE_RE = re.compile(
     _AMT.format("lo") + r"\s*(?:-|–|—|to)\s*" + _AMT.format("hi") + r"(?P<usd>\s*USD)?", re.I)
 PAY_SINGLE_RE = re.compile(_AMT.format("v") + r"(?P<usd>\s*USD)?", re.I)
 # Mentions of the candidate's own thresholds in ranking text ("below their $150K
-# baseline", "the $200K bar", "optimal $240K+") are not posting pay.
+# baseline", "the $180K bar", "optimal $210K+") are not posting pay.
 PAY_REFERENCE_RE = re.compile(
     r"(?:optimal|optimum|target|baseline|floor)\s+(?:level\s+of\s+)?\$?\d{2,3}K\+?"
     r"|\$?\d{2,3}K\+?\s+(?:baseline|target|bar|floor|optimum|optimal|band|level)"
@@ -297,14 +315,14 @@ def pay_verdict(p: dict) -> tuple[str, str]:
             return "bad", "Total comp tops out below the floor"
         return "warn", "Total comp, not base: base is lower; ask for the base split"
     if hi < PAY_FLOOR:
-        return "bad", "Below the $160K floor (deal-breaker)"
+        return "bad", f"Below the ${PAY_FLOOR}K floor (deal-breaker)"
     if lo >= PAY_OPTIMUM:
-        return "great", "Whole range at or above the $240K optimum"
+        return "great", f"Whole range at or above the ${PAY_OPTIMUM}K optimum"
     if hi >= PAY_OPTIMUM:
-        return "great", "Range reaches the $240K optimum"
+        return "great", f"Range reaches the ${PAY_OPTIMUM}K optimum"
     if hi >= PAY_TARGET:
-        return "good", "Reaches the $200K target" + ("" if lo >= PAY_FLOOR else "; bottom is below the floor")
-    return "warn", "Clears the floor, tops out below the $200K target"
+        return "good", f"Reaches the ${PAY_TARGET}K target" + ("" if lo >= PAY_FLOOR else "; bottom is below the floor")
+    return "warn", f"Clears the floor, tops out below the ${PAY_TARGET}K target"
 
 
 def due_badge(e: dict) -> str:
@@ -316,7 +334,7 @@ LOC_KW = re.compile(
     r"|in-person|in person|work mode|work arrangement|eligib|lists? only|only .{0,40} is listed", re.I)
 LOC_CATEGORIES = [  # first match wins; tested against every FLAG entry in seen_jobs.json
     (re.compile(r"on-?site (?:4|four)|(?:4|four) days a week", re.I), "on-site 4+ days"),
-    (re.compile(r"pay top is below|whose pay top|tops out below \$?200K", re.I), "pay < $200K for hybrid"),
+    (re.compile(r"pay top is below|whose pay top|tops out below \$?\d{2,3}K", re.I), "pay below target for hybrid"),
     (re.compile(r"lists? only|only .{0,40} is listed|eligibility is unconfirmed", re.I), "location eligibility unclear"),
     (re.compile(r"(office days|work mode|work arrangement|remote eligibility|how many office)", re.I), "office days unstated"),
     (re.compile(r"travel", re.I), "heavy travel"),
@@ -836,12 +854,12 @@ def render(out_path: Path, top: int) -> dict:
     if ranked:
         chips = "".join(
             f'<span class="paychip pc-{c}">{rp_counts[c]} {lab}</span>'
-            for c, lab in (("great", "reach $240K+"), ("good", "reach $200K"), ("warn", "below target or total comp"), ("bad", "below floor"))
+            for c, lab in (("great", f"reach ${PAY_OPTIMUM}K+"), ("good", f"reach ${PAY_TARGET}K"), ("warn", "below target or total comp"), ("bad", "below floor"))
             if rp_counts[c]
         ) + (f'<span class="flag pay-none">{rp_counts["none"]} no pay listed</span>' if rp_counts["none"] else "")
         details = "".join(
             f'<p class="small"><b>{lab}:</b> {esc("; ".join(rp_lists[k]))}</p>'
-            for k, lab in (("bad", "Below the $160K floor, skip before tailoring"), ("tc", "Total comp, not base"),
+            for k, lab in (("bad", f"Below the ${PAY_FLOOR}K floor, skip before tailoring"), ("tc", "Total comp, not base"),
                            ("none", "No pay published, ask before investing"))
             if rp_lists[k]
         )
@@ -966,6 +984,9 @@ def main() -> None:
     ap.add_argument("--out", default=str(ROOT / "reports" / "application-dashboard.html"))
     ap.add_argument("--top", type=int, default=15)
     a = ap.parse_args()
+    if PAY_FLOOR is None:
+        sys.exit(f"build_dashboard: pay targets aren't set. Run /setup --section goals, or write {PAY_TARGETS_FILE} "
+                 'as {"currency": "USD", "floor": 120, "target": 150, "optimum": 180} (yearly, thousands).')
     print(json.dumps(render(Path(a.out).resolve(), a.top), indent=1))
 
 

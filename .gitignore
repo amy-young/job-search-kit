@@ -92,6 +92,8 @@ documents/interview/**
 
 # Personal job search tracking
 job_search_tracker.csv
+# Pay targets /setup writes (yearly floor, target and ideal: personal)
+pay_targets.json
 
 # Gmail sync state (message IDs, subjects - personal data)
 gmail_sync/

@@ -250,7 +250,7 @@ Documents cover skills, experience, education, references, and behavioral signal
 - Deal-breakers and must-haves
 - Languages you work in professionally, with proficiency levels (only if not already extracted from `cv/` or `linkedin/` above) - this feeds the Language Gate in `04-job-evaluation.md`, so ask directly rather than skipping it
 - Work authorization: one yes/no question first, with follow-ups only on a "no" (see Path C Section 1) - this feeds the Eligibility Gate in `04-job-evaluation.md`; CVs rarely state it, so always ask
-- Salary expectations / baseline (optional)
+- Pay targets: floor, target and ideal yearly base pay (optional; ask as in Path C Section 7, and write `pay_targets.json` in Step 3)
 - Commute or location constraints (if not visible from CV)
 - Job search configuration (use the questions from Path C Section 9 below)
 
@@ -329,7 +329,7 @@ If not, ask behavioral questions:
 - Target roles and industries
 - What excites you in work
 - Deal-breakers and must-haves
-- Salary expectations/baseline (optional)
+- **Pay targets** (optional, but JobSleuth needs them to judge pay): ask for three yearly base-pay figures in US dollars (JobSleuth shows pay in USD): the **floor** (below this, not worth it), the **target** (what they're aiming for) and the **ideal** (the top of their range). Accept ranges or rough numbers and confirm the three you'll save. If they'd rather not say, save nothing and tell them pay won't be judged until they run `/setup --section goals`.
 - What environments to avoid
 - Commute/location constraints
 
@@ -417,6 +417,15 @@ Replace all placeholder tokens in the search queries file with the user's actual
   - Priority 2: Their domain expertise
   - Priority 3: Adjacent roles they could pivot into
   - Priority 4: Broader roles (wider net)
+
+### 10. Write `pay_targets.json` *(all paths, only if pay targets were given)*
+Write the three figures to `pay_targets.json` at the repo root, in thousands per year, whole numbers, with `floor <= target <= optimum` (the ideal is stored as `optimum`):
+
+```json
+{ "currency": "USD", "floor": 120, "target": 150, "optimum": 180 }
+```
+
+The numbers above are an example only; write the candidate's own. The file is gitignored, so it never reaches a commit. `tools/export_snapshot.py` reads it to judge each job's pay for JobSleuth; without it the exporter stops and says to set pay targets. Show the file's contents in Step 4. A later `/setup --section goals` run replaces it; if the candidate withdraws their figures, delete it.
 
 ---
 

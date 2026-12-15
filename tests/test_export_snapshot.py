@@ -104,6 +104,30 @@ class ExportSnapshot(unittest.TestCase):
         self.assertIsNone(jobs["Larkspur Health AI"]["officeDays"])
         self.assertEqual((jobs["Quillmark"]["workArrangement"], jobs["Quillmark"]["officeDays"]), ("remote", None))
 
+    def test_targets_come_from_pay_targets_json(self):
+        self.assertEqual(self.run_export()["targets"]["floor"], demo.DEMO_PAY_TARGETS["floor"])
+        (self.root / "pay_targets.json").write_text('{"currency": "USD", "floor": 90, "target": 100, "optimum": 110}', encoding="utf-8")
+        self.assertEqual(self.run_export()["targets"]["optimum"], 110)
+
+    def test_no_pay_targets_writes_nothing_and_says_how_to_set_them(self):
+        for content in (None, "not json", '{"floor": 200, "target": 150, "optimum": 180}', '{"floor": "150"}'):
+            with self.subTest(content=content):
+                f = self.root / "pay_targets.json"
+                if content is None:
+                    f.unlink(missing_ok=True)
+                else:
+                    f.write_text(content, encoding="utf-8")
+                out = self.tmp / "none.json"
+                proc = demo.export(self.root, out)
+                self.assertEqual(proc.returncode, 2)
+                self.assertIn("/setup --section goals", proc.stderr.decode("utf-8"))
+                self.assertFalse(out.exists())
+
+    def test_partial_target_arguments_are_refused(self):
+        proc = demo.export(self.root, self.tmp / "p.json", "--floor", "100")
+        self.assertEqual(proc.returncode, 2)
+        self.assertIn("all three", proc.stderr.decode("utf-8"))
+
     def test_pay_verdicts_follow_the_given_targets(self):
         """Nothing assumes one candidate's numbers: the same job changes verdict with --floor/--target/--optimum."""
         default = self.run_export()["jobs"][0]["pay"]["verdict"]
@@ -171,6 +195,7 @@ class ExportSnapshot(unittest.TestCase):
     def test_empty_workspace_exports_a_valid_snapshot(self):
         empty = self.tmp / "empty"
         empty.mkdir()
+        (empty / "pay_targets.json").write_text(json.dumps(demo.DEMO_PAY_TARGETS), encoding="utf-8")
         snap = self.run_export(root=empty)
         self.assertEqual((snap["jobs"], snap["applications"], snap["ranking"]["scraped"]), ([], [], False))
         self.assertEqual(export_snapshot.validate(snap, SCHEMA), [])

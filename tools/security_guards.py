@@ -234,6 +234,7 @@ REQUIRED_IGNORE_RULES = [
     # /interview's prep packs land under documents/applications/**, above.
     "documents/interview/**",
     "job_search_tracker.csv",
+    "pay_targets.json",
     "gmail_sync/",
     "reports/",
     "upskill/*.md",

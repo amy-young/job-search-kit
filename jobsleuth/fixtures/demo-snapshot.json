@@ -8,9 +8,9 @@
  "targets": {
   "currency": "USD",
   "unit": "thousands",
-  "floor": 160,
-  "target": 200,
-  "optimum": 240
+  "floor": 155,
+  "target": 190,
+  "optimum": 235
  },
  "thresholds": {
   "followupDays": 10,
@@ -67,7 +67,7 @@
    "id": "j261d2d2f0ff4",
    "title": "Deployment Strategist",
    "company": "Larkspur Health AI",
-   "location": "Seattle, WA",
+   "location": "Denver, CO",
    "url": "https://jobs.example.com/larkspur/deployment-strategist",
    "score": 78,
    "verdict": "Strong Fit",
@@ -105,7 +105,7 @@
    "id": "jd9f33823ec3e",
    "title": "AI Operations Program Manager",
    "company": "Bluefin Robotics",
-   "location": "Bellevue, WA",
+   "location": "Boulder, CO",
    "url": "https://jobs.example.com/bluefin/ai-operations-program-manager",
    "score": 74,
    "verdict": "Good Fit",
@@ -118,7 +118,7 @@
     "Range $195K-$250K"
    ],
    "gaps": [
-    "The location is Bellevue, WA, but office days are not stated"
+    "The location is Boulder, CO, but office days are not stated"
    ],
    "pay": {
     "min": 195,
@@ -134,7 +134,7 @@
    "officeDays": null,
    "locationFlag": {
     "category": "office days unstated",
-    "reason": "The location is Bellevue, WA, but office days are not stated"
+    "reason": "The location is Boulder, CO, but office days are not stated"
    },
    "languageFlag": null,
    "tracked": null
@@ -143,7 +143,7 @@
    "id": "j0f4efa262fe9",
    "title": "Product Marketing Manager, AI",
    "company": "Quillmark",
-   "location": "Seattle, WA",
+   "location": "Denver, CO",
    "url": "https://jobs.example.com/quillmark/product-marketing-manager-ai",
    "score": 69,
    "verdict": "Good Fit",
@@ -204,7 +204,7 @@
    "id": "je9fec99ba818",
    "title": "Consumer Insights Manager",
    "company": "Tidewater Systems",
-   "location": "Seattle, WA",
+   "location": "Denver, CO",
    "url": "https://jobs.example.com/tidewater/consumer-insights-manager",
    "score": 61,
    "verdict": "Good Fit",
@@ -216,7 +216,7 @@
     "Survey design and insight storytelling"
    ],
    "gaps": [
-    "Total cash is $110,500-$150,000 in Seattle"
+    "Total cash is $110,500-$150,000 in Denver"
    ],
    "pay": {
     "min": 110,
@@ -285,7 +285,7 @@
    "unknownStatus": false,
    "contact": "Recruiter (Larkspur)",
    "fit": 76,
-   "notes": "Hybrid Seattle 2 days; $170K-$210K",
+   "notes": "Hybrid Denver 2 days; $170K-$210K",
    "source": "https://jobs.example.com/larkspur/deployment-strategist",
    "deadline": null,
    "cv": {
@@ -321,7 +321,7 @@
    "unknownStatus": false,
    "contact": null,
    "fit": 68,
-   "notes": "Seattle hybrid; $140K-$185K",
+   "notes": "Denver hybrid; $140K-$185K",
    "source": "https://jobs.example.com/quillmark/pmm-ai",
    "deadline": "2026-11-27",
    "cv": {

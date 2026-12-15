@@ -36,11 +36,11 @@ TRACKER = [
      "source": "https://jobs.example.com/northwind/ai-enablement-lead", "deadline": ""},
     {"date": "2026-10-28", "company": "Larkspur Health AI", "sector": "Health", "role": "Deployment Strategist",
      "role_type": "Deployment", "channel": "Referral", "status": "interview", "contact_person": "Recruiter (Larkspur)",
-     "fit_rating": "76", "notes": "Hybrid Seattle 2 days; $170K-$210K", "cv_file": "cv/main_larkspur_deployment_strategist.tex",
+     "fit_rating": "76", "notes": "Hybrid Denver 2 days; $170K-$210K", "cv_file": "cv/main_larkspur_deployment_strategist.tex",
      "cover_letter_file": "", "source": "https://jobs.example.com/larkspur/deployment-strategist", "deadline": ""},
     {"date": "2026-11-15", "company": "Quillmark", "sector": "Software", "role": "Product Marketing Manager, AI",
      "role_type": "Marketing", "channel": "", "status": "drafted", "contact_person": "", "fit_rating": "68",
-     "notes": "Seattle hybrid; $140K-$185K", "cv_file": "cv/main_quillmark_pmm_ai.tex",
+     "notes": "Denver hybrid; $140K-$185K", "cv_file": "cv/main_quillmark_pmm_ai.tex",
      "cover_letter_file": "cover_letters/cover_quillmark_pmm_ai.tex",
      "source": "https://jobs.example.com/quillmark/pmm-ai", "deadline": "2026-11-27"},
     {"date": "2026-11-10", "company": "Cedar & Pine Research", "sector": "Research", "role": "Research Program Manager",
@@ -72,24 +72,24 @@ SEEN = {
                              ["Runs an AI champions network and internal training, which matches the candidate's enablement work",
                               "Base pay is $185K to $230K, remote across the US"],
                              ["Wants 8+ years at a SaaS company"], arrangement="remote"),
-    "larkspur-deploy": _job("Deployment Strategist", "Larkspur Health AI", 78, "Strong Fit", "Seattle, WA", "2026-10-25",
+    "larkspur-deploy": _job("Deployment Strategist", "Larkspur Health AI", 78, "Strong Fit", "Denver, CO", "2026-10-25",
                             ["Healthcare AI deployment with workflow discovery and adoption playbooks",
                              "Pay is $170K-$210K"],
                             ["Travel of 25 to 40 percent; heavy travel is flagged"], loc="FLAG",
                             arrangement="hybrid", office_days=2),
-    "bluefin-ops": _job("AI Operations Program Manager", "Bluefin Robotics", 74, "Good Fit", "Bellevue, WA", "2026-11-12",
+    "bluefin-ops": _job("AI Operations Program Manager", "Bluefin Robotics", 74, "Good Fit", "Boulder, CO", "2026-11-12",
                         ["Program management across research and product teams", "Range $195K-$250K"],
-                        ["The location is Bellevue, WA, but office days are not stated"], loc="FLAG",
+                        ["The location is Boulder, CO, but office days are not stated"], loc="FLAG",
                         deadline="2026-11-24", arrangement="hybrid"),
-    "quillmark-pmm": _job("Product Marketing Manager, AI", "Quillmark", 69, "Good Fit", "Seattle, WA", "2026-11-11",
+    "quillmark-pmm": _job("Product Marketing Manager, AI", "Quillmark", 69, "Good Fit", "Denver, CO", "2026-11-11",
                           ["Positioning and competitive intelligence for an AI product"],
                           ["Pay is $140K-$185K, below the target", "3-5 years of B2B PMM launch ownership"]),
     "orchard-research": _job("Senior UX Researcher, AI Products", "Orchard Labs", 66, "Good Fit", "United States", "2026-11-14",
                              ["Mixed-methods research program for AI features"],
                              ["No pay range published"], deadline="2026-12-05"),
-    "tidewater-insights": _job("Consumer Insights Manager", "Tidewater Systems", 61, "Good Fit", "Seattle, WA", "2026-09-01",
+    "tidewater-insights": _job("Consumer Insights Manager", "Tidewater Systems", 61, "Good Fit", "Denver, CO", "2026-09-01",
                                ["Survey design and insight storytelling"],
-                               ["Total cash is $110,500-$150,000 in Seattle"]),
+                               ["Total cash is $110,500-$150,000 in Denver"]),
     "halcyon-veto": _job("Field Strategist", "Halcyon Data", 70, "Good Fit", "Austin, TX", "2026-11-01",
                          ["Strong AI fit"], ["On-site in Austin; relocation required"], loc="FAIL"),
     "unreached": {"title": "Unknown role", "company": "Somewhere", "status": "unreachable"},
@@ -129,10 +129,15 @@ RESEARCH = {
 }
 
 
+# The demo candidate's pay targets, as /setup writes them (yearly base pay, thousands).
+DEMO_PAY_TARGETS = {"currency": "USD", "floor": 155, "target": 190, "optimum": 235}
+
+
 def build_demo_repo(root: Path) -> Path:
     """Write the fictional workspace into `root` and return it."""
     root.mkdir(parents=True, exist_ok=True)
     (root / "CLAUDE.md").write_text("# Demo\n\n- **Name:** Jordan Rivera\n", encoding="utf-8")
+    (root / "pay_targets.json").write_text(json.dumps(DEMO_PAY_TARGETS), encoding="utf-8")
     with (root / "job_search_tracker.csv").open("w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=TRACKER_FIELDS)
         w.writeheader()

@@ -16,7 +16,10 @@ cover_letters/.
 Usage:
   python tools/export_snapshot.py                      # -> reports/jobsleuth-snapshot.json
   python tools/export_snapshot.py --out -              # -> stdout
-  python tools/export_snapshot.py --floor 150 --target 190 --optimum 230
+  python tools/export_snapshot.py --floor 150 --target 190 --optimum 230   # instead of pay_targets.json
+
+Pay targets come from pay_targets.json in the workspace (written by /setup), unless
+all three are given here. With neither, nothing is written and it says how to set them.
 
 Exit codes: 0 written, 2 refused (bad arguments, output path, or a snapshot that
 fails the schema; nothing is written in that case).
@@ -435,9 +438,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", help="output file, or - for stdout (default: reports/jobsleuth-snapshot.json)")
     ap.add_argument("--root", help="workspace to read (default: this repo)")
     ap.add_argument("--today", help="YYYY-MM-DD; fixes 'today' and generatedAt for reproducible output")
-    ap.add_argument("--floor", type=int, default=bd.PAY_FLOOR, help="pay floor, USD thousands")
-    ap.add_argument("--target", type=int, default=bd.PAY_TARGET, help="pay target, USD thousands")
-    ap.add_argument("--optimum", type=int, default=bd.PAY_OPTIMUM, help="pay optimum, USD thousands")
+    ap.add_argument("--floor", type=int, help="pay floor, thousands (default: pay_targets.json)")
+    ap.add_argument("--target", type=int, help="pay target, thousands (default: pay_targets.json)")
+    ap.add_argument("--optimum", type=int, help="pay optimum, thousands (default: pay_targets.json)")
     a = ap.parse_args(argv)
 
     def refuse(msg: str) -> int:
@@ -447,6 +450,17 @@ def main(argv: list[str] | None = None) -> int:
     root = Path(a.root).resolve() if a.root else TOOL_REPO
     if not root.is_dir():
         return refuse(f"workspace not found: {root}")
+    given = (a.floor, a.target, a.optimum)
+    if all(v is None for v in given):
+        saved = bd.load_pay_targets(root)
+        if saved is None:
+            return refuse(
+                f"pay targets aren't set, so pay can't be judged. Run /setup --section goals to set them, "
+                f"or write {bd.PAY_TARGETS_FILE} in the job-search folder as "
+                '{"currency": "USD", "floor": 120, "target": 150, "optimum": 180} (yearly base pay, thousands).')
+        a.floor, a.target, a.optimum = saved
+    elif any(v is None for v in given):
+        return refuse("give all three of --floor, --target and --optimum, or none to use pay_targets.json")
     if not (0 < a.floor <= a.target <= a.optimum):
         return refuse("pay targets must satisfy 0 < floor <= target <= optimum")
     if a.today:
