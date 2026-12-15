@@ -1,3 +1,24 @@
+> **About this copy: job-search-kit**
+>
+> This is a copy of [AI Job Search](https://github.com/ai-job-search-dev/ai-job-search) (MIT), taken from its December 13, 2026 version, with changes that let it run behind [JobSleuth](https://github.com/amy-young/jobsleuth), a local app that runs your job search from buttons and screens instead of a terminal. Everything below this box is the original project's README. All credit for AI Job Search goes to Mads Lorentzen and its contributors. This copy isn't maintained or supported by them, so please report problems here, not to them.
+>
+> **What's different from the original**
+>
+> - **Job boards included.** The LinkedIn and freehire search tools come pre-installed (copied from [community-portals](https://github.com/ai-job-search-dev/community-portals)), so Find jobs works on a fresh install.
+> - **Published pay on LinkedIn.** The employer's posted pay range is passed to ranking, so fewer jobs show as "no pay listed".
+> - **Work arrangement.** Ranking records whether each job is remote, hybrid or on-site, and how many office days.
+> - **Your pay targets.** `/setup` asks for your floor, target and ideal yearly pay and saves them in `pay_targets.json`, which never leaves your computer through git. JobSleuth uses them to label each job's pay.
+> - **Writing samples.** Put blog posts, reports or anything else that sounds like you in `documents/writing/`, and `/setup` learns your writing style from them as well as from past cover letters.
+> - **One claim, one source.** Every fact in a cover letter or CV must come from a single line of your profile, and `/apply` shows you that list so you can catch a wrong statement before you send anything.
+> - **Safer PDFs.** CVs and letters are built by `tools/build_pdf.py`, which refuses anything that could read files outside its folder.
+> - **Word copies.** `/apply` also saves each cover letter as an editable Word file (needs `pip install python-docx`).
+> - **JobSleuth snapshot.** `tools/export_snapshot.py` exports your search as data JobSleuth reads.
+>
+> **Keep your copy private.** `/setup` writes your name, contact details, work history and pay into this folder. Don't push your copy to a public repository.
+>
+> **Getting started:** a step-by-step install guide is coming with JobSleuth. Until then, follow [SETUP.md](SETUP.md) and also run `pip install python-docx`. Questions or problems: [open an issue](https://github.com/amy-young/job-search-kit/issues).
+
+---
 <p align="center">
   <img src="assets/readme/hero.svg" alt="AI Job Search. Pip the courier bird carries an application along a flight path to its destination. The job search that runs on your machine." width="100%">
 </p>
