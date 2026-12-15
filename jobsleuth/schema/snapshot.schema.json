@@ -122,6 +122,7 @@
     "locationVerdict": {"type": ["string", "null"], "enum": ["PASS", "FLAG", null]},
     "workArrangement": {"type": "string", "enum": ["remote", "hybrid", "onsite", "unstated"], "description": "How the job is worked, read from the posting by /rank; optional, absent in snapshots from exporters before it"},
     "officeDays": {"type": ["integer", "null"], "enum": [1, 2, 3, 4, 5, null], "description": "Office days a week for a hybrid or onsite job whose posting states them; optional"},
+    "postingCheck": {"type": "string", "enum": ["clean", "flagged", "not_run"], "description": "Whether posting_guard checked the posting for hidden or instruction-like text when /rank scored it; optional, absent when nothing was recorded"},
     "locationFlag": {
      "type": ["object", "null"], "additionalProperties": false, "required": ["category", "reason"],
      "properties": {"category": {"type": "string"}, "reason": {"type": ["string", "null"]}}

@@ -85,6 +85,17 @@ def office_days(e: dict) -> int | None:
     return n if isinstance(n, int) and not isinstance(n, bool) and 1 <= n <= 5 else None
 
 
+def posting_check(e: dict) -> str | None:
+    """What /rank recorded from posting_guard: clean, flagged (a ⚠ verdict) or not_run (any other
+    note, such as "not run: ..."). None when nothing was recorded, which says nothing either way."""
+    guard = text(e.get("guard"))
+    if not guard:
+        return None
+    if "⚠" in guard:
+        return "flagged"
+    return "clean" if guard.lower().startswith("clean") else "not_run"
+
+
 def text_list(v) -> list[str]:
     if isinstance(v, str):
         v = [v]
@@ -185,6 +196,8 @@ def export_jobs(ranked: list[dict], t: Targets) -> list[dict]:
             # How the job is worked (rank.md Step 2); jobs ranked before the field existed read as unstated.
             "workArrangement": e.get("work_arrangement") if e.get("work_arrangement") in WORK_ARRANGEMENTS else "unstated",
             "officeDays": office_days(e),
+            # Left out when nothing was recorded, so an older job never reads as unchecked.
+            **({"postingCheck": check} if (check := posting_check(e)) else {}),
             "locationFlag": loc_flag,
             "languageFlag": lang,
             "tracked": "role" if e.get("_tracked") else ("company" if e.get("_co_tracked") else None),
