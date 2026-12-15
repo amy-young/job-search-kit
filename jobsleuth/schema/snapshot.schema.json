@@ -1,0 +1,284 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://github.com/ai-job-search-dev/ai-job-search/jobsleuth/snapshot.schema.json",
+ "title": "JobSleuth snapshot",
+ "description": "Plain-data export of an ai-job-search workspace, written by tools/export_snapshot.py and read by the JobSleuth app. No field holds HTML; text is rendered as text. URLs are http(s) or null. Pay is USD thousands.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": ["schemaVersion", "generatedAt", "today", "candidate", "targets", "thresholds", "ranking", "jobs", "applications", "followups", "drafts", "closingSoon", "research", "researchAlerts", "stats", "warnings"],
+ "properties": {
+  "schemaVersion": {"type": "string", "pattern": "^1\\.\\d+\\.\\d+$"},
+  "generatedAt": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"},
+  "today": {"$ref": "#/$defs/date"},
+  "candidate": {
+   "type": "object", "additionalProperties": false, "required": ["name"],
+   "properties": {"name": {"type": ["string", "null"]}}
+  },
+  "targets": {
+   "type": "object", "additionalProperties": false,
+   "required": ["currency", "unit", "floor", "target", "optimum"],
+   "properties": {
+    "currency": {"enum": ["USD"]},
+    "unit": {"enum": ["thousands"]},
+    "floor": {"type": "integer", "minimum": 1},
+    "target": {"type": "integer", "minimum": 1},
+    "optimum": {"type": "integer", "minimum": 1}
+   }
+  },
+  "thresholds": {
+   "type": "object", "additionalProperties": false,
+   "required": ["followupDays", "maxFollowups", "draftStaleDays", "closingWindowDays", "researchTtlDays"],
+   "properties": {
+    "followupDays": {"type": "integer", "minimum": 0},
+    "maxFollowups": {"type": "integer", "minimum": 0},
+    "draftStaleDays": {"type": "integer", "minimum": 0},
+    "closingWindowDays": {"type": "integer", "minimum": 0},
+    "researchTtlDays": {"type": "integer", "minimum": 0}
+   }
+  },
+  "ranking": {
+   "type": "object", "additionalProperties": false,
+   "required": ["eligible", "vetoed", "new", "unreachable", "expired", "scraped"],
+   "properties": {
+    "eligible": {"type": "integer", "minimum": 0},
+    "vetoed": {"type": "integer", "minimum": 0},
+    "new": {"type": "integer", "minimum": 0},
+    "unreachable": {"type": "integer", "minimum": 0},
+    "expired": {"type": "integer", "minimum": 0},
+    "scraped": {"type": "boolean"}
+   }
+  },
+  "jobs": {"type": "array", "items": {"$ref": "#/$defs/job"}},
+  "applications": {"type": "array", "items": {"$ref": "#/$defs/application"}},
+  "followups": {"type": "array", "items": {"$ref": "#/$defs/followup"}},
+  "drafts": {"type": "array", "items": {"$ref": "#/$defs/draft"}},
+  "closingSoon": {
+   "type": "object", "additionalProperties": false, "required": ["items", "coverage"],
+   "properties": {
+    "items": {"type": "array", "items": {"$ref": "#/$defs/closing"}},
+    "coverage": {
+     "type": "object", "additionalProperties": false,
+     "required": ["trackerWithDeadline", "trackerOpen", "rankedWithDeadline", "rankedTotal"],
+     "properties": {
+      "trackerWithDeadline": {"type": "integer", "minimum": 0},
+      "trackerOpen": {"type": "integer", "minimum": 0},
+      "rankedWithDeadline": {"type": "integer", "minimum": 0},
+      "rankedTotal": {"type": "integer", "minimum": 0}
+     }
+    }
+   }
+  },
+  "research": {"type": "array", "items": {"$ref": "#/$defs/company"}},
+  "researchAlerts": {"type": "array", "items": {"$ref": "#/$defs/researchAlert"}},
+  "stats": {"$ref": "#/$defs/stats"},
+  "warnings": {"type": "array", "items": {"type": "string"}}
+ },
+ "$defs": {
+  "date": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+  "optDate": {"type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+  "url": {"type": ["string", "null"], "pattern": "^https?://[^\\s\"'<>]+$"},
+  "id": {"type": "string", "pattern": "^[aj][0-9a-f]{12}$"},
+  "optId": {"type": ["string", "null"], "pattern": "^[aj][0-9a-f]{12}$"},
+  "stringList": {"type": "array", "items": {"type": "string"}},
+  "bucket": {"enum": ["Drafted", "Active", "Interview", "Offer", "Hired", "Rejected/Closed"]},
+  "pay": {
+   "type": ["object", "null"], "additionalProperties": false,
+   "required": ["min", "max", "single", "totalComp", "basis", "verdict", "minBelowFloor"],
+   "properties": {
+    "min": {"type": "integer", "minimum": 0},
+    "max": {"type": "integer", "minimum": 0},
+    "single": {"type": "boolean"},
+    "totalComp": {"type": "boolean"},
+    "basis": {"type": ["string", "null"]},
+    "verdict": {"enum": ["below_floor", "floor", "target", "optimum", "total_comp", "total_comp_below_floor"]},
+    "minBelowFloor": {"type": "boolean"}
+   }
+  },
+  "document": {
+   "type": ["object", "null"], "additionalProperties": false, "required": ["path", "compiled"],
+   "properties": {
+    "path": {"type": "string", "pattern": "^(cv|cover_letters)/[^\\\\:]+\\.pdf$"},
+    "compiled": {"type": "boolean"}
+   }
+  },
+  "job": {
+   "type": "object", "additionalProperties": false,
+   "required": ["id", "title", "company", "location", "url", "score", "verdict", "postedDate", "deadline", "rankDate", "portal", "strengths", "gaps", "pay", "locationVerdict", "locationFlag", "languageFlag", "tracked"],
+   "properties": {
+    "id": {"$ref": "#/$defs/id"},
+    "title": {"type": "string"},
+    "company": {"type": "string"},
+    "location": {"type": ["string", "null"]},
+    "url": {"$ref": "#/$defs/url"},
+    "score": {"type": ["integer", "null"]},
+    "verdict": {"type": ["string", "null"]},
+    "postedDate": {"$ref": "#/$defs/optDate"},
+    "deadline": {"$ref": "#/$defs/optDate"},
+    "rankDate": {"$ref": "#/$defs/optDate"},
+    "portal": {"type": ["string", "null"]},
+    "strengths": {"$ref": "#/$defs/stringList"},
+    "gaps": {"$ref": "#/$defs/stringList"},
+    "pay": {"$ref": "#/$defs/pay"},
+    "locationVerdict": {"type": ["string", "null"], "enum": ["PASS", "FLAG", null]},
+    "locationFlag": {
+     "type": ["object", "null"], "additionalProperties": false, "required": ["category", "reason"],
+     "properties": {"category": {"type": "string"}, "reason": {"type": ["string", "null"]}}
+    },
+    "languageFlag": {
+     "type": ["object", "null"], "additionalProperties": false, "required": ["note"],
+     "properties": {"note": {"type": ["string", "null"]}}
+    },
+    "tracked": {"type": ["string", "null"], "enum": ["role", "company", null]}
+   }
+  },
+  "application": {
+   "type": "object", "additionalProperties": false,
+   "required": ["id", "date", "company", "role", "sector", "roleType", "channel", "status", "bucket", "unknownStatus", "contact", "fit", "notes", "source", "deadline", "cv", "coverLetter", "pay", "stageReached", "outcomeStages"],
+   "properties": {
+    "id": {"$ref": "#/$defs/id"},
+    "date": {"$ref": "#/$defs/optDate"},
+    "company": {"type": "string"},
+    "role": {"type": "string"},
+    "sector": {"type": ["string", "null"]},
+    "roleType": {"type": ["string", "null"]},
+    "channel": {"type": ["string", "null"]},
+    "status": {"type": "string"},
+    "bucket": {"$ref": "#/$defs/bucket"},
+    "unknownStatus": {"type": "boolean"},
+    "contact": {"type": ["string", "null"]},
+    "fit": {"type": ["integer", "null"]},
+    "notes": {"type": "string"},
+    "source": {"$ref": "#/$defs/url"},
+    "deadline": {"$ref": "#/$defs/optDate"},
+    "cv": {"$ref": "#/$defs/document"},
+    "coverLetter": {"$ref": "#/$defs/document"},
+    "pay": {"$ref": "#/$defs/pay"},
+    "stageReached": {"type": "integer", "minimum": 0},
+    "outcomeStages": {"$ref": "#/$defs/stringList"}
+   }
+  },
+  "followup": {
+   "type": "object", "additionalProperties": false,
+   "required": ["applicationId", "sent", "daysSent", "daysQuiet", "followupsSent", "due", "action"],
+   "properties": {
+    "applicationId": {"$ref": "#/$defs/id"},
+    "sent": {"$ref": "#/$defs/date"},
+    "daysSent": {"type": "integer"},
+    "daysQuiet": {"type": "integer"},
+    "followupsSent": {"type": "integer", "minimum": 0},
+    "due": {"type": "boolean"},
+    "action": {"type": "string"}
+   }
+  },
+  "draft": {
+   "type": "object", "additionalProperties": false,
+   "required": ["applicationId", "ageDays", "deadlineDays", "stale"],
+   "properties": {
+    "applicationId": {"$ref": "#/$defs/id"},
+    "ageDays": {"type": ["integer", "null"]},
+    "deadlineDays": {"type": ["integer", "null"]},
+    "stale": {"type": "boolean"}
+   }
+  },
+  "closing": {
+   "type": "object", "additionalProperties": false,
+   "required": ["deadline", "days", "where", "applicationId", "jobId", "company", "title", "url", "status", "score"],
+   "properties": {
+    "deadline": {"$ref": "#/$defs/date"},
+    "days": {"type": "integer"},
+    "where": {"enum": ["tracker", "ranked"]},
+    "applicationId": {"$ref": "#/$defs/optId"},
+    "jobId": {"$ref": "#/$defs/optId"},
+    "company": {"type": "string"},
+    "title": {"type": "string"},
+    "url": {"$ref": "#/$defs/url"},
+    "status": {"type": "string"},
+    "score": {"type": ["integer", "null"]}
+   }
+  },
+  "benefitItem": {
+   "type": "object", "additionalProperties": false, "required": ["value", "basis", "url"],
+   "properties": {
+    "value": {"type": "string"},
+    "basis": {"enum": ["posting", "company_page", "third_party", "unknown"]},
+    "url": {"$ref": "#/$defs/url"}
+   }
+  },
+  "company": {
+   "type": "object", "additionalProperties": false,
+   "required": ["company", "fetchedDate", "ageDays", "stale", "unreadable", "applicationIds", "openApplicationIds", "sources", "networkNote", "benefits"],
+   "properties": {
+    "company": {"type": "string"},
+    "fetchedDate": {"$ref": "#/$defs/optDate"},
+    "ageDays": {"type": ["integer", "null"]},
+    "stale": {"type": "boolean"},
+    "unreadable": {"type": "boolean"},
+    "applicationIds": {"type": "array", "items": {"$ref": "#/$defs/id"}},
+    "openApplicationIds": {"type": "array", "items": {"$ref": "#/$defs/id"}},
+    "sources": {
+     "type": "array",
+     "items": {
+      "type": "object", "additionalProperties": false, "required": ["name", "notes", "urls"],
+      "properties": {
+       "name": {"type": "string"},
+       "notes": {"type": "string"},
+       "urls": {"type": "array", "items": {"type": "string", "pattern": "^https?://[^\\s\"'<>]+$"}}
+      }
+     }
+    },
+    "networkNote": {"type": "string"},
+    "benefits": {
+     "type": ["object", "null"], "additionalProperties": false,
+     "required": ["checkedDate", "region", "notes", "items", "askRecruiter"],
+     "properties": {
+      "checkedDate": {"$ref": "#/$defs/optDate"},
+      "region": {"type": ["string", "null"]},
+      "notes": {"type": "string"},
+      "items": {
+       "type": "object", "additionalProperties": false,
+       "required": ["pto", "health", "retirement", "parental_leave", "equity", "other"],
+       "properties": {
+        "pto": {"$ref": "#/$defs/benefitItem"},
+        "health": {"$ref": "#/$defs/benefitItem"},
+        "retirement": {"$ref": "#/$defs/benefitItem"},
+        "parental_leave": {"$ref": "#/$defs/benefitItem"},
+        "equity": {"$ref": "#/$defs/benefitItem"},
+        "other": {"$ref": "#/$defs/benefitItem"}
+       }
+      },
+      "askRecruiter": {"$ref": "#/$defs/stringList"}
+     }
+    }
+   }
+  },
+  "researchAlert": {
+   "type": "object", "additionalProperties": false,
+   "required": ["company", "reason", "ageDays", "openApplicationIds"],
+   "properties": {
+    "company": {"type": "string"},
+    "reason": {"enum": ["stale", "undated", "missing"]},
+    "ageDays": {"type": ["integer", "null"]},
+    "openApplicationIds": {"type": "array", "items": {"$ref": "#/$defs/id"}}
+   }
+  },
+  "stats": {
+   "type": "object", "additionalProperties": false,
+   "required": ["buckets", "sent", "funnel", "pastScreenPct", "rejectionPct", "bySector", "byChannel"],
+   "properties": {
+    "buckets": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}},
+    "sent": {"type": "integer", "minimum": 0},
+    "funnel": {
+     "type": "array",
+     "items": {
+      "type": "object", "additionalProperties": false, "required": ["stage", "count"],
+      "properties": {"stage": {"enum": ["Applied", "Interview", "Offer", "Hired"]}, "count": {"type": "integer", "minimum": 0}}
+     }
+    },
+    "pastScreenPct": {"type": ["integer", "null"]},
+    "rejectionPct": {"type": ["integer", "null"]},
+    "bySector": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}},
+    "byChannel": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}}
+   }
+  }
+ }
+}

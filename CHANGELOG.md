@@ -18,6 +18,16 @@ per-file diff commands.
 
 ### Added
 
+- **`tools/export_snapshot.py` exports the workspace as plain-data JSON for the JobSleuth app**
+  (`jobsleuth/schema/snapshot.schema.json`, `jobsleuth/fixtures/demo-snapshot.json`,
+  `tests/test_export_snapshot.py`) - reuses `build_dashboard.py`'s loaders and writes jobs,
+  applications, follow-ups, drafts, deadlines, research, benefits and stats with no HTML in any
+  field, http(s)-only URLs, and document paths confined to `cv/` and `cover_letters/`. Output is
+  checked against the schema before it is written, and the tool refuses any in-workspace path
+  outside the gitignored `reports/`. Pay verdicts take `--floor/--target/--optimum`, so nothing
+  assumes one candidate's numbers. The demo fixture is exported from a fictional workspace built
+  at test time.
+
 - **CI runs the Python suite on Windows** (`.github/workflows/ci.yml` `python-tests-windows`) - every
   job ran on Ubuntu, so a Windows-only failure reached master with all checks green: #480's test
   (an atomic rename that Windows file locking refuses) and #486's (a tool printing non-ASCII JSON

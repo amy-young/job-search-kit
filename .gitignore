@@ -95,8 +95,17 @@ job_search_tracker.csv
 # Gmail sync state (message IDs, subjects - personal data)
 gmail_sync/
 
-# Generated reports (personal output from /html-report)
+# Generated reports (personal output from /html-report and tools/export_snapshot.py)
 reports/
+
+# JobSleuth app: design mockups carry real data; real snapshots never leave
+# reports/ (the exporter refuses other in-repo paths). Only the fictional
+# jobsleuth/fixtures/demo-snapshot.json is tracked.
+jobsleuth/design/
+jobsleuth/node_modules/
+jobsleuth/dist/
+jobsleuth/src-tauri/target/
+jobsleuth/src-tauri/gen/
 
 # Upskill reports (personal output). Depth-independent like the job_scraper
 # rules above: the upskill skill resolves `upskill/` relative to its own
