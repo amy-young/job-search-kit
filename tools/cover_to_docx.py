@@ -52,6 +52,27 @@ def clean(t):
     t = re.sub(r"``|''", '"', t)
     return re.sub(r"\s+", " ", t).strip()
 
+def latex_text(t):
+    """Plain text of a short LaTeX fragment: \\cmd{x} -> x, bare \\cmd dropped, braces removed."""
+    t = re.sub(r"\\[a-zA-Z]+\*?\s*", "", t)
+    return clean(t.replace("{", "").replace("}", ""))
+
+def group(body, cmd):
+    """Content of the first {...} after \\cmd, or None if the letter doesn't use it."""
+    i = body.find("\\" + cmd + "{")
+    return brace(body, i + len(cmd) + 1)[0] if i >= 0 else None
+
+def header(body):
+    """(name, raw contact line) from \\namesection{first}{last}{contacts} (cover.cls's
+    template) or from \\name{...} and \\contact{...}; the name falls back to \\signature."""
+    i = body.find("\\namesection{")
+    if i >= 0:
+        first, j = brace(body, i + len("\\namesection"))
+        last, j = brace(body, j)
+        return latex_text(first + " " + last), brace(body, j)[0]
+    name = group(body, "name") or group(body, "signature") or ""
+    return latex_text(name), group(body, "contact") or ""
+
 def font(run, name=BODY, size=11, color=None, bold=None):
     run.font.name = name; run.font.size = Pt(size)
     run._element.rPr.rFonts.set(qn("w:hAnsi"), name); run._element.rPr.rFonts.set(qn("w:cs"), name)
@@ -91,12 +112,15 @@ def convert(tex, out):
     st = doc.styles["Normal"]; st.font.name = BODY; st.font.size = Pt(11)
     st.element.rPr.rFonts.set(qn("w:hAnsi"), BODY)
 
-    # Header: name + contact line
-    para(doc, "Amy Young", WD_ALIGN_PARAGRAPH.CENTER, after=2, size=32, name=NAME)
+    # Header: name + contact line, both read from the letter itself
+    name, contacts = header(body)
+    para(doc, name, WD_ALIGN_PARAGRAPH.CENTER, after=2, size=32, name=NAME)
     p = para(doc, align=WD_ALIGN_PARAGRAPH.CENTER, after=20)
-    for i, (url, txt) in enumerate(re.findall(r"\\href\{([^}]*)\}\{([^}]*)\}", body[:body.index("\\currentdate")])):
+    for i, item in enumerate(x for x in contacts.split("|") if latex_text(x)):
         if i: font(p.add_run(" | "), BODY, 11, "6A6A6A")
-        link(p, url, txt)
+        m = re.search(r"\\href\{([^}]*)\}\{(.*)\}", item)
+        if m: link(p, m.group(1), latex_text(m.group(2)))
+        else: font(p.add_run(latex_text(item)), BODY, 11, "6A6A6A")
     para(doc, DATE, WD_ALIGN_PARAGRAPH.RIGHT, after=0)
 
     i = body.index("\\currentdate")

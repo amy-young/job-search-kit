@@ -317,7 +317,7 @@ LOC_KW = re.compile(
 LOC_CATEGORIES = [  # first match wins; tested against every FLAG entry in seen_jobs.json
     (re.compile(r"on-?site (?:4|four)|(?:4|four) days a week", re.I), "on-site 4+ days"),
     (re.compile(r"pay top is below|whose pay top|tops out below \$?200K", re.I), "pay < $200K for hybrid"),
-    (re.compile(r"lists? only|only .{0,40} is listed|eligibility is unconfirmed", re.I), "Seattle eligibility unclear"),
+    (re.compile(r"lists? only|only .{0,40} is listed|eligibility is unconfirmed", re.I), "location eligibility unclear"),
     (re.compile(r"(office days|work mode|work arrangement|remote eligibility|how many office)", re.I), "office days unstated"),
     (re.compile(r"travel", re.I), "heavy travel"),
 ]

@@ -127,6 +127,25 @@ class Compare(unittest.TestCase):
 
 
 @unittest.skipIf(c2d.Document is None, "python-docx is not installed")
+class Header(unittest.TestCase):
+    """The Word copy's name and contact line come from the letter, never from the tool."""
+
+    def test_name_and_contact_commands(self):
+        name, contacts = c2d.header(LETTER[LETTER.index("\\begin{document}"):])
+        self.assertEqual(name, "Pat Example")
+        self.assertIn("pat@example.com", contacts)
+
+    def test_template_namesection(self):
+        body = r"\begin{document}\namesection{}{\Huge{Sam Sample}}{ \href{mailto:s@example.com}{s@example.com} | +1 555 0100 }\currentdate{\today}"
+        name, contacts = c2d.header(body)
+        self.assertEqual(name, "Sam Sample")
+        self.assertIn("+1 555 0100", contacts)
+
+    def test_signature_fallback(self):
+        name, contacts = c2d.header(r"\begin{document}\currentdate{\today}\signature{Lee Doe}")
+        self.assertEqual((name, contacts), ("Lee Doe", ""))
+
+
 class RoundTrip(Folder):
     def setUp(self):
         super().setUp()
