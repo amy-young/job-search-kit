@@ -83,6 +83,10 @@ ALLOWED_PERMISSIONS = {
     # A fork's portal is pre-approved only inside its own skill (_own_cli_grant);
     # for /scrape, /apply and /rank it adds `Bash(bun run .agents/skills/<name>/cli/src/cli.ts:*)`
     # here and in .claude/settings.json, per /add-portal.
+    # This kit ships two, copied from community-portals portals/global/, so
+    # JobSleuth's Find jobs works on a fresh install with no copy step.
+    "Bash(bun run .agents/skills/linkedin-search/cli/src/cli.ts:*)",
+    "Bash(bun run .agents/skills/freehire-search/cli/src/cli.ts:*)",
     "Bash(python salary_lookup.py:*)",
     "Bash(python3 salary_lookup.py:*)",
     "Bash(python tools/rank_state.py:*)",
