@@ -101,6 +101,7 @@ Does the role and company culture match the behavioral profile?
 - Remote with occasional office: PASS
 - Requires relocation: FAIL (deal-breaker)
 - Employer is on the **Companies to skip** list in `job-scraper/search-queries.md`: FAIL (deal-breaker)
+- Posting clearly matches a rule under **Roles and pay to avoid** in the same file: FAIL (deal-breaker)
 - Frequent international travel: FLAG (discuss with user)
 
 ### 5. Career Alignment & Motivation (0-100)

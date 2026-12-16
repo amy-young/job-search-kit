@@ -22,6 +22,16 @@ class CompaniesToSkip(unittest.TestCase):
         line = next(line for line in text.splitlines() if "**Companies to skip** list" in line)
         self.assertIn("FAIL (deal-breaker)", line)
 
+    def test_role_and_pay_rules_are_followed_the_same_way(self):
+        queries = (SKILLS / "job-scraper" / "search-queries.md").read_text(encoding="utf-8")
+        self.assertEqual(queries.splitlines().count("## Roles and pay to avoid"), 1)
+        rank = (REPO / ".claude" / "commands" / "rank.md").read_text(encoding="utf-8")
+        line = next(line for line in rank.splitlines() if line.startswith("- the **Roles and pay to avoid** section"))
+        self.assertIn("every scoring agent's prompt", line)
+        self.assertIn("when the posting doesn't say, the rule doesn't apply", line)
+        evaluation = (SKILLS / "job-application-assistant" / "04-job-evaluation.md").read_text(encoding="utf-8")
+        self.assertIn("**Roles and pay to avoid**", evaluation)
+
 
 if __name__ == "__main__":
     unittest.main()
