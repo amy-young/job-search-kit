@@ -50,6 +50,7 @@ Then read the scoring framework and profile **once**:
 - `.claude/skills/job-application-assistant/04-job-evaluation.md`
 - `.claude/skills/job-application-assistant/01-candidate-profile.md`
 - the **Companies to skip** section of `.claude/skills/job-scraper/search-queries.md`, when it has one. A job at a company listed there is a location FAIL, whatever the role: put the list in every scoring agent's prompt.
+- the **Roles and pay to avoid** section of the same file, when it has one. A job whose posting clearly matches a rule there is a location FAIL too, with the rule named in `gaps`; when the posting doesn't say, the rule doesn't apply. Put the rules in every scoring agent's prompt.
 
 State how many jobs will be ranked and how many are deferred before proceeding.
 

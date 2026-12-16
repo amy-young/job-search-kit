@@ -110,6 +110,10 @@ site:[YOUR_JOB_BOARD] "technical consultant" [YOUR_DOMAIN] [YOUR_CITY]
 
 Leave these out of search results and never rank them, whatever the role. One company per line, starting with `- `. Empty to start with.
 
+## Roles and pay to avoid
+
+Leave out a job when its posting clearly matches a line here. When the posting doesn't say, keep the job. One rule per line, starting with `- `. Empty to start with.
+
 ## Location Filter
 
 When evaluating results, verify the job location is within reasonable commute distance from your home. Define acceptable areas:
