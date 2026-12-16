@@ -100,6 +100,7 @@ Does the role and company culture match the behavioral profile?
 - Within commute range: PASS
 - Remote with occasional office: PASS
 - Requires relocation: FAIL (deal-breaker)
+- Employer is on the **Companies to skip** list in `job-scraper/search-queries.md`: FAIL (deal-breaker)
 - Frequent international travel: FLAG (discuss with user)
 
 ### 5. Career Alignment & Motivation (0-100)
