@@ -106,6 +106,10 @@ site:linkedin.com/jobs "[YOUR_KEY_SKILL] developer" [YOUR_CITY]
 site:[YOUR_JOB_BOARD] "technical consultant" [YOUR_DOMAIN] [YOUR_CITY]
 ```
 
+## Companies to skip
+
+Leave these out of search results and never rank them, whatever the role. One company per line, starting with `- `. Empty to start with.
+
 ## Location Filter
 
 When evaluating results, verify the job location is within reasonable commute distance from your home. Define acceptable areas:

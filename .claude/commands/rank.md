@@ -49,6 +49,7 @@ Skip profile loading and Steps 2-4 on this path: no jobs need fetching or scorin
 Then read the scoring framework and profile **once**:
 - `.claude/skills/job-application-assistant/04-job-evaluation.md`
 - `.claude/skills/job-application-assistant/01-candidate-profile.md`
+- the **Companies to skip** section of `.claude/skills/job-scraper/search-queries.md`, when it has one. A job at a company listed there is a location FAIL, whatever the role: put the list in every scoring agent's prompt.
 
 State how many jobs will be ranked and how many are deferred before proceeding.
 
