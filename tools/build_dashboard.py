@@ -81,7 +81,7 @@ PAY_SINGLE_RE = re.compile(_AMT.format("v") + r"(?P<usd>\s*USD)?", re.I)
 PAY_REFERENCE_RE = re.compile(
     r"(?:optimal|optimum|target|baseline|floor)\s+(?:level\s+of\s+)?\$?\d{2,3}K\+?"
     r"|\$?\d{2,3}K\+?\s+(?:baseline|target|bar|floor|optimum|optimal|band|level)"
-    r"|(?:below|above|under|over|clears?|reach(?:es)?|exceeds?)\s+(?:her\s+|his\s+|their\s+|my\s+|the\s+)?\$?\d{2,3}K\b",
+    r"|(?:below|above|under|over|clears?|reach(?:es)?|exceeds?)\s+(?:your\s+|her\s+|his\s+|their\s+|my\s+|the\s+)?\$?\d{2,3}K\b",
     re.I,
 )
 TOTAL_COMP_RE = re.compile(r"\b(OTE|on[- ]target|total comp(?:ensation)?|total cash|TC)\b", re.I)

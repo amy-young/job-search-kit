@@ -80,8 +80,8 @@ Each agent returns a JSON array, one object per job:
   "language_gate": "PASS" | "FAIL" | "FLAG",
   "language_note": "<posting requirement + declared level, only when FLAG or FAIL>",
   "deadline": "YYYY-MM-DD" | null,
-  "strengths": ["1-3 bullets, grounded in the posting text"],
-  "gaps": ["1-3 bullets, honest"],
+  "strengths": ["1-3 bullets, grounded in the posting text, written to the candidate as \"you\""],
+  "gaps": ["1-3 bullets, honest, written to the candidate as \"you\""],
   "language": "<posting language>",
   "guard": "clean" | "<posting_guard verdict line, verbatim>"
 }
@@ -90,6 +90,8 @@ Each agent returns a JSON array, one object per job:
 `work_arrangement` records how the job is worked, read from the cleaned posting text only - never guessed from the company, the city or the portal's location field: `remote` (no regular office days; occasional travel or offsites still count), `hybrid` (some regular office days), `onsite` (four or more office days a week, or "in office"/"on-site" with no remote option), `unstated` (the posting doesn't say). `office_days` is the number of office days a week when a `hybrid` or `onsite` posting states it, else `null`. Include both in every scoring agent's prompt. They describe the job; the location verdict above still decides PASS/FLAG/FAIL by the candidate's constraints.
 
 `language_gate`/`language_note` come from `04-job-evaluation.md`'s Language Gate — distinct from `language` above, which just records what language the posting is written in.
+
+**Write to the candidate.** They are the person who reads the results, so `strengths`, `gaps`, `language_note` and Step 5's report address them as "you" and "your" ("matches your customer discovery background", "you have no SaaS sales experience"), never by name, as "the candidate", or as he, she or they. Include this instruction in every scoring agent's prompt.
 
 Scoring uses the dimension definitions from `04-job-evaluation.md` verbatim. The honesty rule applies to triage too: gaps are stated, never smoothed over, and a posting that is a poor fit gets a low score even if it looks prestigious.
 
