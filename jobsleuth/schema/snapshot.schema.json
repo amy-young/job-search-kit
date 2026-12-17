@@ -131,7 +131,8 @@
      "type": ["object", "null"], "additionalProperties": false, "required": ["note"],
      "properties": {"note": {"type": ["string", "null"]}}
     },
-    "tracked": {"type": ["string", "null"], "enum": ["role", "company", null]}
+    "tracked": {"type": ["string", "null"], "enum": ["role", "company", null]},
+    "scores": {"type": "object", "additionalProperties": false, "required": ["technical", "experience", "behavioral", "career"], "properties": {"technical": {"type": "number", "minimum": 0, "maximum": 100}, "experience": {"type": "number", "minimum": 0, "maximum": 100}, "behavioral": {"type": "number", "minimum": 0, "maximum": 100}, "career": {"type": "number", "minimum": 0, "maximum": 100}}, "description": "The four parts of the fit score as /rank scored them, each 0 to 100; added in 1.1.0. Optional, absent for jobs ranked before the parts were saved. `score` is the total as given"}
    }
   },
   "application": {

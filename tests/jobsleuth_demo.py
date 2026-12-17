@@ -133,6 +133,12 @@ RESEARCH = {
 DEMO_PAY_TARGETS = {"currency": "USD", "floor": 155, "target": 190, "optimum": 235}
 
 
+# The four parts of the fit score (rank.md Step 2) for the jobs ranked since /rank saved them; the others carry none.
+for _key, _parts in {"northwind-enable": (88, 78, 84, 85), "larkspur-deploy": (80, 72, 76, 82),
+                     "bluefin-ops": (72.5, 70, 76, 78)}.items():
+    SEEN[_key]["rank_scores"] = dict(zip(("technical", "experience", "behavioral", "career"), _parts))
+
+
 def build_demo_repo(root: Path) -> Path:
     """Write the fictional workspace into `root` and return it."""
     root.mkdir(parents=True, exist_ok=True)

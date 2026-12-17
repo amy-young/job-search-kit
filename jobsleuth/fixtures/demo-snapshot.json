@@ -1,5 +1,5 @@
 {
- "schemaVersion": "1.0.0",
+ "schemaVersion": "1.1.0",
  "generatedAt": "2026-11-20T00:00:00Z",
  "today": "2026-11-20",
  "candidate": {
@@ -35,6 +35,12 @@
    "location": "United States",
    "url": "https://jobs.example.com/northwind/ai-enablement-lead",
    "score": 84,
+   "scores": {
+    "technical": 88,
+    "experience": 78,
+    "behavioral": 84,
+    "career": 85
+   },
    "verdict": "Strong Fit",
    "postedDate": "2026-10-30",
    "deadline": null,
@@ -71,6 +77,12 @@
    "location": "Denver, CO",
    "url": "https://jobs.example.com/larkspur/deployment-strategist",
    "score": 78,
+   "scores": {
+    "technical": 80,
+    "experience": 72,
+    "behavioral": 76,
+    "career": 82
+   },
    "verdict": "Strong Fit",
    "postedDate": "2026-10-25",
    "deadline": null,
@@ -110,6 +122,12 @@
    "location": "Boulder, CO",
    "url": "https://jobs.example.com/bluefin/ai-operations-program-manager",
    "score": 74,
+   "scores": {
+    "technical": 72.5,
+    "experience": 70,
+    "behavioral": 76,
+    "career": 78
+   },
    "verdict": "Good Fit",
    "postedDate": "2026-11-12",
    "deadline": "2026-11-24",

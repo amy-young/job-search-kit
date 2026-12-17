@@ -561,6 +561,9 @@ def cmd_apply(args) -> int:
             entry.pop(field, None)  # fetched after all: the retry history is moot
         entry["status"] = "ranked"
         entry["rank_score"] = score
+        # The four parts the total is made of, exactly as validated above, so the
+        # app can show them. Replaced with the score, never kept from an older run.
+        entry["rank_scores"] = {dim: result["scores"][dim] for dim in WEIGHTS}
         entry["rank_verdict"] = band(score)
         entry["rank_date"] = today.isoformat()
         entry["location_verdict"] = result.get("location_verdict") or legacy or "PASS"
