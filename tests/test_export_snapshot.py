@@ -146,6 +146,37 @@ class ExportSnapshot(unittest.TestCase):
         # Nothing recorded: left out, never "not_run".
         self.assertNotIn("postingCheck", jobs["Bluefin Robotics"])
 
+    def test_fit_score_parts(self):
+        jobs = {j["company"]: j for j in self.run_export()["jobs"]}
+        self.assertEqual(jobs["Northwind Analytics"]["scores"],
+                         {"technical": 88, "experience": 78, "behavioral": 84, "career": 85})
+        # A part may have a decimal, and it is exported as given.
+        self.assertEqual(jobs["Bluefin Robotics"]["scores"]["technical"], 72.5)
+        # Ranked before /rank saved them: left out.
+        self.assertNotIn("scores", jobs["Quillmark"])
+
+    def test_parts_that_do_not_explain_the_score_are_left_out(self):
+        good = {"technical": 88, "experience": 78, "behavioral": 84, "career": 85}
+        path = self.root / "job_scraper" / "seen_jobs.json"
+        for bad in ({**good, "career": 20}, {**good, "career": 185}, {**good, "career": "85"},
+                    {**good, "career": True}, {"technical": 84}, [84, 84, 84, 84], "84", None):
+            with self.subTest(parts=bad):
+                seen = json.loads(path.read_text(encoding="utf-8"))
+                seen["seen"]["northwind-enable"]["rank_scores"] = bad
+                path.write_text(json.dumps(seen), encoding="utf-8")
+                snap = self.run_export()
+                self.assertEqual(export_snapshot.validate(snap, SCHEMA), [])
+                top = next(j for j in snap["jobs"] if j["company"] == "Northwind Analytics")
+                self.assertNotIn("scores", top)
+                self.assertEqual(top["score"], 84)
+
+    def test_schema_refuses_bad_parts(self):
+        for career in (101, -1, "85", None):
+            with self.subTest(career=career):
+                snap = self.run_export()
+                snap["jobs"][0]["scores"]["career"] = career
+                self.assertNotEqual(export_snapshot.validate(snap, SCHEMA), [])
+
     def test_pay_verdicts_follow_the_given_targets(self):
         """Nothing assumes one candidate's numbers: the same job changes verdict with --floor/--target/--optimum."""
         default = self.run_export()["jobs"][0]["pay"]["verdict"]

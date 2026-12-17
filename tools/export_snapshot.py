@@ -39,8 +39,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_dashboard as bd  # noqa: E402  (the repo's own loaders; stdlib only)
+import rank_state  # noqa: E402  (the weights behind rank_score; stdlib only)
 
-SCHEMA_VERSION = "1.0.0"
+SCHEMA_VERSION = "1.1.0"
 TOOL_REPO = Path(__file__).resolve().parent.parent
 SCHEMA_PATH = TOOL_REPO / "jobsleuth" / "schema" / "snapshot.schema.json"
 DOC_DIRS = ("cv", "cover_letters")
@@ -94,6 +95,18 @@ def posting_check(e: dict) -> str | None:
     if "⚠" in guard:
         return "flagged"
     return "clean" if guard.lower().startswith("clean") else "not_run"
+
+
+def fit_parts(e: dict) -> dict | None:
+    """The four parts of the fit score as /rank stored them. None when they weren't saved, aren't four
+    numbers from 0 to 100, or no longer add up to the stored score, so parts never explain another total."""
+    parts = e.get("rank_scores")
+    try:
+        if rank_state.overall_score(parts) != as_int(e.get("rank_score")):
+            return None
+    except ValueError:
+        return None
+    return {dim: parts[dim] for dim in rank_state.WEIGHTS}
 
 
 def text_list(v) -> list[str]:
@@ -184,6 +197,8 @@ def export_jobs(ranked: list[dict], t: Targets) -> list[dict]:
             "location": None if not loc or loc in GATE_WORDS else loc,
             "url": url(e.get("url")),
             "score": as_int(e.get("rank_score")),
+            # Left out for a job ranked before /rank saved them.
+            **({"scores": parts} if (parts := fit_parts(e)) else {}),
             "verdict": opt_text(e.get("rank_verdict")),
             "postedDate": iso(e.get("posted_date")),
             "deadline": iso(e.get("deadline")),
@@ -425,6 +440,8 @@ def validate(inst, schema: dict, root_schema: dict | None = None, path: str = "$
         errs.append(f"{path}: {inst!r} does not match {schema['pattern']}")
     if isinstance(inst, (int, float)) and not isinstance(inst, bool) and "minimum" in schema and inst < schema["minimum"]:
         errs.append(f"{path}: {inst} < {schema['minimum']}")
+    if isinstance(inst, (int, float)) and not isinstance(inst, bool) and "maximum" in schema and inst > schema["maximum"]:
+        errs.append(f"{path}: {inst} > {schema['maximum']}")
     if isinstance(inst, dict):
         props = schema.get("properties", {})
         for k in schema.get("required", []):

@@ -432,6 +432,24 @@ class Apply(RankStateCase):
         base.update(extra)
         return base
 
+    def test_apply_persists_the_four_parts_of_the_score(self):
+        parts = {"technical": 72.5, "experience": 60, "behavioral": 80, "career": 90}
+        self.write_state({"a": entry(status="new")})
+        self.run_tool("apply", "--results", self.results([self._scored(scores={**parts, "location": 10})]))
+        state = self.read_state()["a"]
+        self.assertEqual(state["rank_scores"], parts)  # the four, as given, and nothing else
+        self.assertEqual(state["rank_score"], 76)
+
+    def test_rescoring_replaces_the_parts_and_a_bad_result_keeps_them(self):
+        old = {d: 50 for d in ("technical", "experience", "behavioral", "career")}
+        self.write_state({"a": entry(status="ranked", rank_score=50, rank_scores=old),
+                          "b": entry(status="ranked", rank_score=50, rank_scores=old)})
+        self.run_tool("apply", "--results", self.results([
+            self._scored(), self._scored(key="b", scores={**old, "career": 101})]), expect=1)
+        state = self.read_state()
+        self.assertEqual((state["a"]["rank_score"], set(state["a"]["rank_scores"].values())), (80, {80}))
+        self.assertEqual((state["b"]["rank_score"], state["b"]["rank_scores"]), (50, old))
+
     def test_apply_persists_guard_verdict(self):
         # The scoring agent runs tools/posting_guard.py on each fetched body and
         # returns the verdict line as `guard`; it is stored additively and echoed
