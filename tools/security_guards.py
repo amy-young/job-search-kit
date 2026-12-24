@@ -112,6 +112,16 @@ ALLOWED_PERMISSIONS = {
     # Reads a file or stdin, writes only to an explicit --out, never fetches.
     "Bash(python tools/posting_guard.py:*)",
     "Bash(python3 tools/posting_guard.py:*)",
+    # /add-job. read_posting.py is GET-only with a fixed argv, enforces
+    # robots.txt on every hop, derives no URL from a page except the fixed
+    # public job APIs of Greenhouse, Lever, Ashby and Workday, and writes
+    # nothing to disk: its stdout is piped straight into posting_guard.py.
+    # add_job.py reads and writes job_scraper/seen_jobs.json and deletes
+    # only its own two working files there (add_job.py clean).
+    "Bash(python tools/read_posting.py:*)",
+    "Bash(python3 tools/read_posting.py:*)",
+    "Bash(python tools/add_job.py:*)",
+    "Bash(python3 tools/add_job.py:*)",
     # /html-report. Reads the tracker and archives, writes one .html file;
     # the script refuses any --out that does not end in .html.
     "Bash(python tools/html_report.py:*)",

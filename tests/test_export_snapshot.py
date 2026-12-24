@@ -104,6 +104,26 @@ class ExportSnapshot(unittest.TestCase):
         self.assertIsNone(jobs["Larkspur Health AI"]["officeDays"])
         self.assertEqual((jobs["Quillmark"]["workArrangement"], jobs["Quillmark"]["officeDays"]), ("remote", None))
 
+    def test_a_job_the_candidate_added_exports_added_by_and_no_other_job_does(self):
+        """/add-job marks its job `added_by: candidate`; the snapshot says so (JobSleuth #249)."""
+        self.assertFalse(any("addedBy" in j for j in self.run_export()["jobs"]))
+        path = self.root / "job_scraper" / "seen_jobs.json"
+        seen = json.loads(path.read_text(encoding="utf-8"))
+        seen["seen"]["larkspur-deploy"]["added_by"] = "candidate"
+        seen["seen"]["quillmark-pmm"]["added_by"] = "someone else"
+        path.write_text(json.dumps(seen), encoding="utf-8")
+        snap = self.run_export()
+        self.assertEqual(export_snapshot.validate(snap, SCHEMA), [])
+        self.assertEqual({j["company"]: j.get("addedBy") for j in snap["jobs"] if "addedBy" in j},
+                         {"Larkspur Health AI": "candidate"})
+
+    def test_the_schema_refuses_any_other_added_by(self):
+        job = self.run_export()["jobs"][0]
+        for value in ("me", "Candidate"):
+            with self.subTest(value=value):
+                errors = export_snapshot.validate({**job, "addedBy": value}, SCHEMA["$defs"]["job"], SCHEMA)
+                self.assertTrue(any("addedBy" in e for e in errors), errors)
+
     def test_targets_come_from_pay_targets_json(self):
         self.assertEqual(self.run_export()["targets"]["floor"], demo.DEMO_PAY_TARGETS["floor"])
         (self.root / "pay_targets.json").write_text('{"currency": "USD", "floor": 90, "target": 100, "optimum": 110}', encoding="utf-8")
