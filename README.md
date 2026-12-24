@@ -196,7 +196,7 @@ This runs the full workflow: evaluate fit, draft CV + cover letter, review with 
 
 ## Commands
 
-`/setup`, `/scrape`, and `/apply` form the core workflow. Ten more commands extend it once your profile is in place.
+`/setup`, `/scrape`, and `/apply` form the core workflow. Eleven more commands extend it once your profile is in place.
 
 | Command | What it does |
 |---|---|
@@ -204,6 +204,7 @@ This runs the full workflow: evaluate fit, draft CV + cover letter, review with 
 | **`/scrape`** | Searches job portals for postings that match your profile |
 | **`/apply`** | Evaluates fit, then drafts, reviews, and compiles a tailored CV and cover letter |
 | `/rank` | Batch-scores a scrape into a ranked shortlist |
+| `/add-job` | Adds one posting you found yourself and scores it at once - see [Adding a job you found](#adding-a-job-you-found) |
 | `/interview` | Builds a stage-specific prep pack and runs a mock interview |
 | `/outcome` | Records results, archives what you sent, and drafts follow-ups |
 | `/gmail-sync` | Proposes application status updates from your Gmail |
@@ -218,6 +219,7 @@ This runs the full workflow: evaluate fit, draft CV + cover letter, review with 
 <details>
 <summary><b>Full command reference</b></summary>
 
+- **`/add-job`** puts one posting you found yourself (a link, or its pasted text) on the job list and scores it at once with `/rank`'s scorer. See [Adding a job you found](#adding-a-job-you-found).
 - **`/interview`** preps you for a scheduled interview on a tracked application. It builds a stage-specific prep pack from the application's archive (the exact posting, the CV and cover letter the interviewer actually read, feedback recorded from earlier rounds), researches the company and interviewers with a verify-before-use rule, maps likely questions to your STAR examples, and offers a mock interview following the roleplay protocol in `07-interview-prep.md`. Gaps get honest bridge answers, never invented experience.
 - **`/outcome`** records what happened to an application - interview stages, offers, rejections, silence. It archives the submitted CV, cover letter, and posting text into `documents/applications/<company>_<role>/`, keeps `outcome.md` in the format `/setup` Path A parses, and updates the tracker. It also owns the stretch before there is an outcome to record: `/outcome followup` surfaces open applications that have gone quiet (default 10 days), drafts a short channel-appropriate follow-up in your writing style using only claims from the materials you already submitted (drafts only, never sends; at most twice per application), and offers a thank-you note in the same turn an interview stage is recorded. Once a few applications resolve, it points you back to `/setup` to calibrate the fit framework from what actually got interviews.
 - **`/notion-sync`** publishes a one-way, read-only view of the pipeline into a Notion database via the official Notion MCP server (OAuth, no API keys) - one row per ranked job plus every tracked application, with a write-once briefing page per row. The repo files stay the system of record: nothing syncs back, and documents sync as filenames only. Complements `/html-report`: that is the deep offline dashboard you regenerate at your desk; this is the glanceable live view from anywhere Notion runs (desktop, web, phone).
@@ -230,6 +232,33 @@ This runs the full workflow: evaluate fit, draft CV + cover letter, review with 
 - **`/add-portal`** generates a job-portal search skill for a job board in your market. It investigates the portal (search URL pattern, result structure, access rules), scaffolds the CLI skill from the same structure as the community portals, and test-runs a live query before registering. See [Job search tools](#job-search-tools) below.
 
 </details>
+
+### Adding a job you found
+
+`/add-job` takes one posting link, or the posting's text, checks it, adds it to `job_scraper/seen_jobs.json` once and scores it with `/rank`'s scorer straight away. The job is marked as added by you (`"added_by": "candidate"`), and `tools/export_snapshot.py` writes that as the snapshot's `addedBy: "candidate"`.
+
+The command's exact forms (one line each):
+
+```
+/add-job <posting link>
+/add-job <posting link> <the posting's text>
+/add-job <the posting's text>
+```
+
+It reads a page in exactly one of two ways, each piped straight into the posting check and never saved to a file. These strings are exact, so a caller's allow rule can name them:
+
+```bash
+# A LinkedIn job link, read by the linkedin-search portal
+bun run .agents/skills/<portal>/cli/src/cli.ts detail '<URL>' --format plain | python3 tools/posting_guard.py --text --json
+# Any other link: a company careers page, including one that embeds Greenhouse, Lever, Ashby or Workday
+python3 tools/read_posting.py '<URL>' | python3 tools/posting_guard.py --html --json
+```
+
+Pasted text goes through `python3 tools/posting_guard.py --text --json` on a quoted heredoc. On Windows each `python3` is `python`. The state calls are `python3 tools/add_job.py find --url '<URL>'`, `python3 tools/add_job.py add --job job_scraper/add-job.json` and `python3 tools/rank_state.py apply --results job_scraper/add-job-score.json`; every run ends with `python3 tools/add_job.py clean`, which deletes the two `job_scraper/add-job*.json` working files (both ignored by git) and nothing else.
+
+`read_posting.py` uses the board's public job API for a Greenhouse, Lever, Ashby or Workday job (or a careers page embedding exactly one), else the page's schema.org JobPosting, else the page. It checks robots.txt on every request. When it can't read a page it prints nothing on stdout and one line on stderr, `read_posting: couldn't read it (<reason>): ...`, with `<reason>` one of `sign_in`, `blocked`, `closed`, `removed`, `not_found`, `no_posting`, `robots`, `failed`, and exits 3. `posting_guard.py`, given nothing, then says `refused (no text to evaluate)` and exits 1, which is not a verdict on the posting; the reader's line is the result. `removed` is a job board (Greenhouse, Lever, Ashby, Workday) with no open job at the link, reported as "Couldn't read it: the posting may have closed or been removed". You can then paste the posting's text instead.
+
+Every run ends with one result line: `Result: added (<key>)`, `Result: added, not scored (<key>)`, `Result: already on the list (<key>)`, `Result: couldn't read it (<reason>)` or `Result: not added (<why>)`.
 
 ## How `/apply` works
 

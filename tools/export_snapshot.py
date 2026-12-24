@@ -213,6 +213,9 @@ def export_jobs(ranked: list[dict], t: Targets) -> list[dict]:
             "officeDays": office_days(e),
             # Left out when nothing was recorded, so an older job never reads as unchecked.
             **({"postingCheck": check} if (check := posting_check(e)) else {}),
+            # A job the candidate added from a posting link (/add-job). Left out for every other job,
+            # which the app shows as found by Find jobs, as it does for snapshots from before the field.
+            **({"addedBy": "candidate"} if e.get("added_by") == "candidate" else {}),
             "locationFlag": loc_flag,
             "languageFlag": lang,
             "tracked": "role" if e.get("_tracked") else ("company" if e.get("_co_tracked") else None),
