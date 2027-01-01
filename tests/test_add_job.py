@@ -120,6 +120,48 @@ class AddJob(unittest.TestCase):
         _, out, _ = self.cli("find", "--company", "Harbor Point", "--title", "Solutions Consultant")
         self.assertEqual(out, {"found": False, "in_tracker": True})
 
+    def set_status(self, key, **fields):
+        doc = json.loads(self.state.read_text(encoding="utf-8"))
+        doc["seen"][key].update(fields)
+        self.state.write_text(json.dumps(doc), encoding="utf-8")
+
+    def test_find_records_a_lookup_of_a_skipped_or_expired_job(self):
+        """JobSleuth #271: the exporter lists such a job once it was looked up."""
+        for status in ("skipped", "expired"):
+            with self.subTest(status=status):
+                self.set_status("orchard-labs_research-manager", status=status)
+                self.set_status("orchard-labs_research-manager", looked_up=None)
+                _, out, _ = self.cli("find", "--url", "https://careers.orchardlabs.example/jobs/77")
+                self.assertEqual((out["found"], out["status"]), (True, status))
+                self.assertEqual(self.seen()["orchard-labs_research-manager"]["looked_up"], "2026-12-23")
+
+    def test_find_writes_nothing_for_any_other_job(self):
+        before = self.state.read_bytes()
+        self.cli("find", "--url", "https://careers.orchardlabs.example/jobs/77")  # new
+        self.cli("find", "--url", "https://www.linkedin.com/jobs/view/4400000001/")  # ranked
+        self.cli("find", "--url", "https://careers.orchardlabs.example/jobs/78")  # not on the list
+        self.assertEqual(self.state.read_bytes(), before)
+        self.set_status("orchard-labs_research-manager", status="skipped", added_by="candidate")
+        before = self.state.read_bytes()
+        self.cli("find", "--url", "https://careers.orchardlabs.example/jobs/77")
+        self.assertEqual(self.state.read_bytes(), before)
+
+    def test_a_second_lookup_the_same_day_writes_nothing(self):
+        self.set_status("orchard-labs_research-manager", status="expired")
+        self.cli("find", "--url", "https://careers.orchardlabs.example/jobs/77")
+        before = self.state.read_bytes()
+        self.cli("find", "--company", "Orchard Labs", "--title", "Research Manager")
+        self.assertEqual(self.state.read_bytes(), before)
+
+    def test_an_add_refused_as_a_duplicate_records_the_lookup(self):
+        self.set_status("brightwater_logistics-coordinator", status="skipped")
+        code, out, _ = self.add(title="Logistics Coordinator", company="Brightwater",
+                                url="https://www.linkedin.com/jobs/view/4400000001")
+        self.assertEqual((code, out["added"], out["reason"]), (0, False, "already_on_list"))
+        entry = self.seen()["brightwater_logistics-coordinator"]
+        self.assertEqual((entry["status"], entry["looked_up"]), ("skipped", "2026-12-23"))
+        self.assertEqual(len(self.seen()), 2)
+
     # ---- add
 
     def test_add_stores_the_job_once_as_new_and_marks_it_as_the_candidates(self):

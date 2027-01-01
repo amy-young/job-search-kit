@@ -179,48 +179,115 @@ def candidate_name(root: Path) -> str | None:
 
 
 def export_jobs(ranked: list[dict], t: Targets) -> list[dict]:
-    jobs = []
-    for e in ranked:
-        strengths, gaps = text_list(e.get("strengths")), text_list(e.get("gaps"))
-        loc_flag = None
-        if e.get("_loc") == "FLAG":
-            lr = bd.location_reason({"strengths": strengths, "gaps": gaps})
-            loc_flag = {"category": lr[0], "reason": lr[1]} if lr else {"category": "location", "reason": None}
-        lang = None
-        if text(e.get("language_gate")) == "FLAG":
-            lang = {"note": opt_text(e.get("language_note"))}
-        loc = text(e.get("location"))
-        jobs.append({
-            "id": stable_id("j", e.get("company"), e.get("title"), e.get("url")),
-            "title": text(e.get("title")),
-            "company": text(e.get("company")),
-            "location": None if not loc or loc in GATE_WORDS else loc,
-            "url": url(e.get("url")),
-            "score": as_int(e.get("rank_score")),
-            # Left out for a job ranked before /rank saved them.
-            **({"scores": parts} if (parts := fit_parts(e)) else {}),
-            "verdict": opt_text(e.get("rank_verdict")),
-            "postedDate": iso(e.get("posted_date")),
-            "deadline": iso(e.get("deadline")),
-            "rankDate": iso(e.get("rank_date")),
-            "portal": opt_text(e.get("portal")),
-            "strengths": strengths,
-            "gaps": gaps,
-            "pay": pay_block(bd.parse_pay("; ".join(strengths + gaps)), t),
-            "locationVerdict": e.get("_loc") if e.get("_loc") in GATE_WORDS else None,
-            # How the job is worked (rank.md Step 2); jobs ranked before the field existed read as unstated.
-            "workArrangement": e.get("work_arrangement") if e.get("work_arrangement") in WORK_ARRANGEMENTS else "unstated",
-            "officeDays": office_days(e),
-            # Left out when nothing was recorded, so an older job never reads as unchecked.
-            **({"postingCheck": check} if (check := posting_check(e)) else {}),
-            # A job the candidate added from a posting link (/add-job). Left out for every other job,
-            # which the app shows as found by Find jobs, as it does for snapshots from before the field.
-            **({"addedBy": "candidate"} if e.get("added_by") == "candidate" else {}),
-            "locationFlag": loc_flag,
-            "languageFlag": lang,
-            "tracked": "role" if e.get("_tracked") else ("company" if e.get("_co_tracked") else None),
-        })
-    return jobs
+    return [job_row(e, t) for e in ranked]
+
+
+def job_row(e: dict, t: Targets) -> dict:
+    """One job as the snapshot gives it, from a job-list entry carrying load_ranked's _loc, _tracked and _co_tracked."""
+    strengths, gaps = text_list(e.get("strengths")), text_list(e.get("gaps"))
+    loc_flag = None
+    if e.get("_loc") == "FLAG":
+        lr = bd.location_reason({"strengths": strengths, "gaps": gaps})
+        loc_flag = {"category": lr[0], "reason": lr[1]} if lr else {"category": "location", "reason": None}
+    lang = None
+    if text(e.get("language_gate")) == "FLAG":
+        lang = {"note": opt_text(e.get("language_note"))}
+    loc = text(e.get("location"))
+    return {
+        "id": stable_id("j", e.get("company"), e.get("title"), e.get("url")),
+        "title": text(e.get("title")),
+        "company": text(e.get("company")),
+        "location": None if not loc or loc in GATE_WORDS else loc,
+        "url": url(e.get("url")),
+        "score": as_int(e.get("rank_score")),
+        # Left out for a job ranked before /rank saved them.
+        **({"scores": parts} if (parts := fit_parts(e)) else {}),
+        "verdict": opt_text(e.get("rank_verdict")),
+        "postedDate": iso(e.get("posted_date")),
+        "deadline": iso(e.get("deadline")),
+        "rankDate": iso(e.get("rank_date")),
+        "portal": opt_text(e.get("portal")),
+        "strengths": strengths,
+        "gaps": gaps,
+        "pay": pay_block(bd.parse_pay("; ".join(strengths + gaps)), t),
+        "locationVerdict": e.get("_loc") if e.get("_loc") in GATE_WORDS else None,
+        # How the job is worked (rank.md Step 2); jobs ranked before the field existed read as unstated.
+        "workArrangement": e.get("work_arrangement") if e.get("work_arrangement") in WORK_ARRANGEMENTS else "unstated",
+        "officeDays": office_days(e),
+        # Left out when nothing was recorded, so an older job never reads as unchecked.
+        **({"postingCheck": check} if (check := posting_check(e)) else {}),
+        # A job the candidate added from a posting link (/add-job). Left out for every other job,
+        # which the app shows as found by Find jobs, as it does for snapshots from before the field.
+        **({"addedBy": "candidate"} if e.get("added_by") == "candidate" else {}),
+        "locationFlag": loc_flag,
+        "languageFlag": lang,
+        "tracked": "role" if e.get("_tracked") else ("company" if e.get("_co_tracked") else None),
+    }
+
+
+# Jobs that aren't on the ranked list but the candidate asked about (JobSleuth #270, #271).
+UNSCORED_STATUSES = ("new", "unreachable")
+FOLDER_STATUSES = ("skipped", "expired")
+
+
+def location_gate(v: dict) -> str | None:
+    """The location verdict the way load_ranked reads it."""
+    return v.get("location_verdict") or (v.get("location") if v.get("location") in GATE_WORDS else None)
+
+
+def tracked_marks(v: dict, tracker: list[dict]) -> dict:
+    """load_ranked's _tracked and _co_tracked for one entry: the same role, or another role at the same company,
+    is already in the tracker."""
+    co, ti = bd.norm(v.get("company", "")), bd.norm(v.get("title", ""))
+    pairs = {(bd.norm(r["company"]), bd.norm(r["role"])) for r in tracker}
+    role = (co, ti) in pairs or any(
+        co == c and (set(ti.split()) >= set(r.split()) or set(r.split()) >= set(ti.split())) for c, r in pairs)
+    return {"_tracked": role, "_co_tracked": co in {c for c, _ in pairs}}
+
+
+def unscored(row: dict) -> dict:
+    row.update(score=None, verdict=None)
+    row.pop("scores", None)
+    return row
+
+
+def asked_jobs(root: Path, tracker: list[dict], t: Targets) -> list[dict]:
+    """Jobs the ranked list leaves out that the candidate asked about, after the ranked jobs, in list order:
+    - added with /add-job and ruled out by a rule: `ruledOut` "location" (locationVerdict null, locationFlag names
+      the rule) or "language" (languageFlag's note);
+    - added with /add-job and not scored yet (`new` or `unreachable`): score and verdict null;
+    - not added by the candidate, `skipped` or `expired`, and looked up with /add-job (`looked_up`, add_job.py
+      records it): `folderStatus`; a skipped job has score and verdict null, an expired one keeps its score.
+    A job the candidate added that has expired stays out, as before."""
+    p = root / "job_scraper" / "seen_jobs.json"
+    if not p.is_file():
+        return []
+    seen = json.loads(p.read_text(encoding="utf-8")).get("seen", {})
+    rows = []
+    for v in seen.values():
+        if not isinstance(v, dict):
+            continue
+        status, added, loc = v.get("status"), v.get("added_by") == "candidate", location_gate(v)
+        e = {**v, **tracked_marks(v, tracker), "_loc": None if loc == "FAIL" else loc}
+        if added and status == "ranked" and (loc == "FAIL" or v.get("language_gate") == "FAIL"):
+            row = job_row(e, t)
+            if loc == "FAIL":
+                lr = bd.location_reason({"strengths": row["strengths"], "gaps": row["gaps"]})
+                row.update(ruledOut="location", locationVerdict=None,
+                           locationFlag={"category": lr[0], "reason": lr[1]} if lr else {"category": "location", "reason": None})
+            else:
+                row.update(ruledOut="language", languageFlag={"note": opt_text(v.get("language_note"))})
+        elif added and status in UNSCORED_STATUSES:
+            row = unscored(job_row(e, t))
+        elif not added and status in FOLDER_STATUSES and bd.parse_iso(text(v.get("looked_up"))):
+            row = job_row(e, t)
+            row["folderStatus"] = status
+            if status == "skipped":
+                unscored(row)
+        else:
+            continue
+        rows.append(row)
+    return rows
 
 
 def export_applications(root: Path, tracker: list[dict], outcomes: list[dict], t: Targets) -> list[dict]:
@@ -385,6 +452,7 @@ def build(root: Path, today: date, t: Targets, generated_at: str) -> dict:
     ranked, meta = bd.load_ranked(10**9, tracker)
     jobs = export_jobs(ranked, t)
     jobs_by_obj = {id(e): j["id"] for e, j in zip(ranked, jobs)}
+    jobs += asked_jobs(root, tracker, t)
     apps = export_applications(root, tracker, outcomes, t)
     followups, skipped = export_followups(tracker, today)
     research, alerts = export_research(bd.load_research(), tracker, today)

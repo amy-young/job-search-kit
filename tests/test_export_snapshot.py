@@ -117,6 +117,70 @@ class ExportSnapshot(unittest.TestCase):
         self.assertEqual({j["company"]: j.get("addedBy") for j in snap["jobs"] if "addedBy" in j},
                          {"Larkspur Health AI": "candidate"})
 
+    def edit_seen(self, **changes):
+        path = self.root / "job_scraper" / "seen_jobs.json"
+        seen = json.loads(path.read_text(encoding="utf-8"))
+        for key, fields in changes.items():
+            seen["seen"][key.replace("_", "-")].update(fields)
+        path.write_text(json.dumps(seen), encoding="utf-8")
+
+    def test_an_added_job_a_rule_ruled_out_is_exported_with_the_rule(self):
+        """JobSleuth #270: a job the candidate added stays in the snapshot when a rule rules it out."""
+        self.assertNotIn("Halcyon Data", {j["company"] for j in self.run_export()["jobs"]})
+        self.edit_seen(halcyon_veto={"added_by": "candidate"},
+                       tidewater_insights={"added_by": "candidate", "language_gate": "FAIL",
+                                           "language_note": "Needs fluent Japanese"})
+        snap = self.run_export()
+        self.assertEqual(export_snapshot.validate(snap, SCHEMA), [])
+        jobs = {j["company"]: j for j in snap["jobs"]}
+        halcyon, tidewater = jobs["Halcyon Data"], jobs["Tidewater Systems"]
+        self.assertEqual((halcyon["ruledOut"], halcyon["locationVerdict"], halcyon["addedBy"], halcyon["score"]),
+                         ("location", None, "candidate", 70))
+        self.assertEqual(halcyon["locationFlag"]["reason"], "On-site in Austin; relocation required")
+        self.assertEqual((tidewater["ruledOut"], tidewater["languageFlag"], tidewater["locationVerdict"]),
+                         ("language", {"note": "Needs fluent Japanese"}, "PASS"))
+        self.assertEqual(snap["ranking"]["eligible"], 5)  # the ranked list itself is unchanged by the export
+
+    def test_an_added_job_not_scored_yet_is_exported_with_no_score(self):
+        self.edit_seen(new_one={"added_by": "candidate", "url": "https://jobs.example.com/elsewhere/fresh"})
+        snap = self.run_export()
+        self.assertEqual(export_snapshot.validate(snap, SCHEMA), [])
+        fresh = next(j for j in snap["jobs"] if j["company"] == "Elsewhere")
+        self.assertEqual((fresh["score"], fresh["verdict"], fresh["addedBy"], fresh["locationVerdict"]),
+                         (None, None, "candidate", None))
+        self.assertNotIn("ruledOut", fresh)
+        self.assertNotIn("Somewhere", {j["company"] for j in snap["jobs"]})  # not added by the candidate
+
+    def test_a_skipped_or_expired_job_is_exported_only_once_looked_up(self):
+        """JobSleuth #271: listed with folderStatus only after add_job.py recorded a lookup."""
+        self.edit_seen(orchard_research={"status": "skipped"}, quillmark_pmm={"status": "expired"},
+                       bluefin_ops={"status": "skipped"})
+        self.assertFalse({"Orchard Labs", "Quillmark", "Bluefin Robotics"} & {j["company"] for j in self.run_export()["jobs"]})
+        self.edit_seen(orchard_research={"looked_up": "2026-11-20"}, quillmark_pmm={"looked_up": "2026-11-20"},
+                       bluefin_ops={"looked_up": "not a date"})
+        snap = self.run_export()
+        self.assertEqual(export_snapshot.validate(snap, SCHEMA), [])
+        jobs = {j["company"]: j for j in snap["jobs"]}
+        self.assertEqual((jobs["Orchard Labs"]["folderStatus"], jobs["Orchard Labs"]["score"], jobs["Orchard Labs"]["verdict"]),
+                         ("skipped", None, None))
+        self.assertEqual((jobs["Quillmark"]["folderStatus"], jobs["Quillmark"]["score"], jobs["Quillmark"]["verdict"]),
+                         ("expired", 69, "Good Fit"))
+        self.assertNotIn("Bluefin Robotics", jobs)
+        self.assertEqual([j["company"] for j in snap["jobs"]][-2:], ["Quillmark", "Orchard Labs"])
+
+    def test_an_added_job_is_never_a_folder_job(self):
+        self.edit_seen(orchard_research={"status": "skipped", "looked_up": "2026-11-20", "added_by": "candidate"},
+                       quillmark_pmm={"status": "expired", "looked_up": "2026-11-20", "added_by": "candidate"})
+        companies = {j["company"] for j in self.run_export()["jobs"]}
+        self.assertFalse({"Orchard Labs", "Quillmark"} & companies)
+
+    def test_the_schema_refuses_other_ruled_out_and_folder_status_values(self):
+        job = self.run_export()["jobs"][0]
+        for field, value in (("ruledOut", "pay"), ("folderStatus", "ranked"), ("folderStatus", "new")):
+            with self.subTest(field=field, value=value):
+                errors = export_snapshot.validate({**job, field: value}, SCHEMA["$defs"]["job"], SCHEMA)
+                self.assertTrue(any(field in e for e in errors), errors)
+
     def test_the_schema_refuses_any_other_added_by(self):
         job = self.run_export()["jobs"][0]
         for value in ("me", "Candidate"):

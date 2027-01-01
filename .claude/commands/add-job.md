@@ -32,7 +32,7 @@ For a link, check before reading anything:
 python3 tools/add_job.py find --url '<URL>'
 ```
 
-It matches the link with case, `www.`, a trailing slash, the `#fragment` and tracking parameters ignored, and LinkedIn job links by job number. If it prints `"found": true`, nothing is added: say which job is already there, by title and company, with its link and its status (`ranked` with its score, `new` = waiting for `/rank`, `skipped`, `expired`), then go to Step 6 with `Result: already on the list (<key>)`.
+It matches the link with case, `www.`, a trailing slash, the `#fragment` and tracking parameters ignored, and LinkedIn job links by job number. If it prints `"found": true`, nothing is added: say which job is already there, by title and company, with its link and its status (`ranked` with its score, `new` = waiting for `/rank`, `skipped`, `expired`), then go to Step 6 with `Result: already on the list (<key>)`. For a `skipped` or `expired` job you didn't add, `find` also records that you looked it up (`"looked_up"` on that entry), so the JobSleuth snapshot lists it, marked skipped or expired, where it can still be drafted.
 
 `"in_tracker": true` means this company and role are already in `job_search_tracker.csv`. Say so; the job is still added if it is not on the list.
 
