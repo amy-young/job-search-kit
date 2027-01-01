@@ -11,7 +11,11 @@ scrape_state.py and rank_state.py do, and does two things:
          --company and --title are given, by company and title the way /scrape
          dedupes. It also says whether the company and role are already in
          job_search_tracker.csv. Run it before reading the page, and again
-         with --company/--title once the posting has been read.
+         with --company/--title once the posting has been read. When the job
+         it finds is one the candidate didn't add and /scrape or /rank set it
+         aside (`skipped`) or it has `expired`, it records the lookup on that
+         entry (`"looked_up": "YYYY-MM-DD"`), so the exporter lists it in the
+         snapshot with its `folderStatus`. Nothing else is ever written.
   add    Store the job once, as `new`, marked as added by the candidate
          (`"added_by": "candidate"`, which the exporter writes as the
          snapshot's `addedBy`). It refuses a job that `find` would match, so a
@@ -37,6 +41,7 @@ Both print one JSON object on stdout:
          "status": ..., "matched_by": "url" | "company_title", "in_tracker": ...}
   add   {"added": true, "key": ...}
         {"added": false, "reason": "already_on_list", "existing": {...find's fields}}
+        (a refusal records the lookup as find does)
   clean {"removed": [the working files it deleted, by name]}
 
 Exit 0 on success (a duplicate is a success that adds nothing); 1 on a bad
@@ -66,6 +71,9 @@ LINKEDIN_JOB = re.compile(r"/jobs/view/(?:[^/]*?-)?(\d{6,})/?$")
 GREENHOUSE_PATH = re.compile(r"/jobs/(\d+)/?$")
 JOB_UUID = re.compile(r"/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:/|$)")
 READ_HOW = ("link", "pasted")
+# A job on the list that isn't a match: the candidate looking one up is recorded, so the
+# snapshot can show it (JobSleuth's `folderStatus`). Only for jobs the candidate didn't add.
+LOOKED_UP_STATUSES = ("skipped", "expired")
 
 
 def link_identity(url: str | None) -> str | None:
@@ -168,6 +176,18 @@ def entry_from(job: dict, today: date) -> dict:
     }
 
 
+def note_lookup(seen: dict, result: dict, today: date) -> bool:
+    """Record on a skipped or expired entry the candidate didn't add that they looked it up today.
+    True when the entry changed, so the caller saves the list; a second lookup the same day changes nothing."""
+    entry = seen.get(result.get("key")) if result.get("found") else None
+    if not isinstance(entry, dict) or entry.get("status") not in LOOKED_UP_STATUSES or entry.get("added_by") == "candidate":
+        return False
+    if entry.get("looked_up") == today.isoformat():
+        return False
+    entry["looked_up"] = today.isoformat()
+    return True
+
+
 WORKING_FILES = ("add-job.json", "add-job-score.json")
 
 
@@ -191,7 +211,10 @@ def run(args) -> dict:
     if args.command == "find":
         if not args.url and not (args.company and args.title):
             raise ValueError("find needs --url, or --company and --title")
-        return find(seen, tracker, args.url, args.company, args.title)
+        result = find(seen, tracker, args.url, args.company, args.title)
+        if note_lookup(seen, result, args.today):
+            save_state(args.state, doc)
+        return result
 
     try:
         job = json.loads(Path(args.job).read_text(encoding="utf-8"))
@@ -200,6 +223,8 @@ def run(args) -> dict:
     entry = entry_from(job, args.today)
     existing = find(seen, tracker, entry["url"], entry["company"], entry["title"])
     if existing["found"]:
+        if note_lookup(seen, existing, args.today):
+            save_state(args.state, doc)
         return {"added": False, "reason": "already_on_list", "existing": existing}
     key = make_key(entry["company"], entry["title"], entry["url"] or "")
     if key in seen:
